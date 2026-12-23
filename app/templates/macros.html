@@ -1,0 +1,13 @@
+{# Shared template helpers. #}
+
+{% macro heat_class(pct) -%}
+{#- Bucket a score into an ordinal ramp step. Mirrors charts.heat_level(); kept
+    here too so templates can use it without a round-trip through Python. -#}
+{%- if pct is none -%}0
+{%- elif pct <= 0 -%}1
+{%- elif pct < 34 -%}2
+{%- elif pct < 67 -%}3
+{%- elif pct < 100 -%}4
+{%- else -%}5
+{%- endif -%}
+{%- endmacro %}

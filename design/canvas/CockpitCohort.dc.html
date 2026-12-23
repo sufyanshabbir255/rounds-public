@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #f4f5f7; color: #10131a; font-size: 15px; line-height: 1.6;
+           -webkit-font-smoothing: antialiased; }
+    a { color: #2a78d6; text-decoration: none; }
+    a:hover { color: #1f63b8; text-decoration: underline; }
+    button { font: inherit; cursor: pointer; }
+  </style>
+</helmet>
+
+<div style="min-height: 100%; background: #f4f5f7;">
+
+  <div style="display: flex; align-items: center; gap: 6px; padding: 0 22px; height: 60px;
+              background: #ffffff; border-bottom: 1px solid #dde1e8;">
+    <div style="display: flex; align-items: center; gap: 9px; margin-right: 20px;
+                font-weight: 680; font-size: 16px; letter-spacing: -0.01em;">
+      <div style="width: 24px; height: 24px; border-radius: 7px;
+                  background: linear-gradient(135deg, #2a78d6, #7c5ce0); display: grid;
+                  place-items: center; color: #ffffff; font-size: 12px; font-weight: 700;">R</div>
+      Rounds
+    </div>
+    <div style="display: flex; gap: 3px;">
+      <span style="color: #1a5299; background: #e9f1fc; font-size: 14px; font-weight: 600;
+                   padding: 7px 12px; border-radius: 8px;">Batches</span>
+      <span style="color: #4b5563; font-size: 14px; font-weight: 500;
+                   padding: 7px 12px; border-radius: 8px;">Content</span>
+    </div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px;">
+      <div style="width: 28px; height: 28px; border-radius: 50%; background: #e8ebf0;
+                  color: #4b5563; display: grid; place-items: center; font-size: 11px;
+                  font-weight: 700;">DI</div>
+      <span style="color: #4b5563; font-weight: 500;">Demo Instructor</span>
+    </div>
+  </div>
+
+  <div style="padding: 20px 22px 0;">
+    <div style="font-size: 13px; color: #79818f; margin-bottom: 8px;">Batches ›
+      Batch 1 — Spring 2026</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;
+                margin-bottom: 18px;">
+      <div>
+        <h1 style="font-size: 25px; margin: 0 0 5px; letter-spacing: -0.022em;
+                   font-weight: 660;">Batch 1 — Spring 2026</h1>
+        <p style="color: #4b5563; font-size: 14px; margin: 0;">12 trainees · 8 challenges ·
+          60 of 96 solved</p>
+      </div>
+      <button style="padding: 9px 16px; background: #ffffff; color: #10131a;
+                     border: 1px solid #c8cfd9; border-radius: 8px; font-weight: 600;
+                     font-size: 13px;">Manage batch</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 296px 1fr; gap: 16px;
+              padding: 0 22px 24px; align-items: start;">
+
+    <!-- ------------------ left: roster, nothing selected ------------------ -->
+    <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+      <div style="padding: 13px 16px; border-bottom: 1px solid #dde1e8; display: flex;
+                  justify-content: space-between; align-items: center;">
+        <span style="font-size: 11.5px; font-weight: 640; text-transform: uppercase;
+                     letter-spacing: .055em; color: #79818f;">Trainees</span>
+        <span style="font-size: 11.5px; color: #79818f;">by progress</span>
+      </div>
+      <sc-for list="{{roster}}" as="r" hint-placeholder-count="12">
+        <div style="padding: 11px 16px; border-bottom: 1px solid #dde1e8; cursor: pointer;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="width: 26px; height: 26px; border-radius: 50%; background: #e8ebf0;
+                         color: #4b5563; display: grid; place-items: center; font-size: 10px;
+                         font-weight: 700; flex: 0 0 auto;">{{ r.initials }}</span>
+            <span style="flex: 1 1 auto; min-width: 0; font-size: 13.5px;
+                         font-weight: 550;">{{ r.name }}</span>
+            <span style="font-size: 12.5px; color: #79818f;
+                         font-variant-numeric: tabular-nums;">{{ r.solved }}/8</span>
+          </div>
+          <div style="height: 5px; background: #eceff4; border-radius: 999px; margin-top: 8px;
+                      overflow: hidden;">
+            <div style="{{ r.bar }}"></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- ---------- right: the cohort view, when nobody is selected ----------
+         This is the half that was only a caption before. It shows the cohort
+         charts have a proper home in this direction — the right pane is a
+         pane, not a person-only view. -->
+    <div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    padding: 18px 20px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;
+                      margin-bottom: 14px;">
+            <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                       letter-spacing: -0.01em;">Cohort progress</h3>
+          </div>
+          <div style="display: flex; gap: 20px; align-items: center;">
+            <svg width="118" height="118" viewBox="0 0 118 118" role="img"
+                 aria-label="60 of 96 solved">
+              <circle cx="59" cy="59" r="49" fill="none" stroke="#eceff4" stroke-width="10"/>
+              <circle cx="59" cy="59" r="49" fill="none" stroke="#0ca30c" stroke-width="10"
+                      stroke-linecap="round" stroke-dasharray="190.9 116.9"
+                      transform="rotate(-90 59 59)"/>
+              <text x="59" y="57" text-anchor="middle"
+                    style="font: 660 24px system-ui; fill: #10131a; letter-spacing: -.03em;">60<tspan
+                    style="font-size: 13px; font-weight: 550; fill: #79818f;">/96</tspan></text>
+              <text x="59" y="76" text-anchor="middle"
+                    style="font: 600 10px system-ui; fill: #79818f; letter-spacing: .07em;">SOLVED</text>
+            </svg>
+            <div style="flex: 1 1 auto; min-width: 0;">
+              <svg width="100%" height="10" viewBox="0 0 100 10" preserveAspectRatio="none"
+                   role="img" aria-label="65 accepted, 52 failed of 117 attempts">
+                <rect x="0" y="0" width="55.2" height="10" rx="2" fill="#0ca30c"/>
+                <rect x="55.6" y="0" width="44.4" height="10" rx="2" fill="#d03b3b"/>
+              </svg>
+              <div style="display: flex; gap: 12px; margin-top: 11px; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 6px;
+                             font-size: 12.5px; color: #4b5563;"><i style="width: 10px;
+                  height: 10px; border-radius: 3px; background: #0ca30c;
+                  display: inline-block;"></i>Accepted 65</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px;
+                             font-size: 12.5px; color: #4b5563;"><i style="width: 10px;
+                  height: 10px; border-radius: 3px; background: #d03b3b;
+                  display: inline-block;"></i>Failed 52</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    padding: 18px 20px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;
+                      margin-bottom: 14px;">
+            <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                       letter-spacing: -0.01em;">Submissions</h3>
+            <span style="font-size: 12.5px; color: #79818f;">Last 14 days</span>
+          </div>
+          <svg width="100%" height="98" viewBox="0 0 100 100" preserveAspectRatio="none"
+               role="img" aria-label="Submissions per day, peaking at 8 on 15 Aug">
+            <defs>
+              <linearGradient id="cf" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2a78d6" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#2a78d6" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <polygon fill="url(#cf)" points="0,100 0,66.3 7.7,10 15.4,21.3 23.1,21.3 30.8,43.8
+                     38.5,55 46.2,55 53.8,66.3 61.5,77.5 69.2,77.5 76.9,88.8 84.6,77.5
+                     92.3,88.8 100,88.8 100,100"/>
+            <polyline fill="none" stroke="#2a78d6" stroke-width="2"
+                      vector-effect="non-scaling-stroke" stroke-linejoin="round"
+                      stroke-linecap="round" points="0,66.3 7.7,10 15.4,21.3 23.1,21.3 30.8,43.8
+                      38.5,55 46.2,55 53.8,66.3 61.5,77.5 69.2,77.5 76.9,88.8 84.6,77.5
+                      92.3,88.8 100,88.8"/>
+          </svg>
+          <div style="display: flex; justify-content: space-between; align-items: baseline;
+                      font-size: 11.5px; color: #79818f; padding-top: 8px;
+                      border-top: 1px solid #dde1e8;">
+            <span>14 Aug</span>
+            <span style="color: #4b5563; font-weight: 560;">peak 8 · 15 Aug</span>
+            <span>27 Aug</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                  padding: 18px 20px;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;
+                    margin-bottom: 14px;">
+          <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                     letter-spacing: -0.01em;">Which challenges are hardest</h3>
+          <span style="font-size: 12.5px; color: #79818f;">% of the batch who solved it</span>
+        </div>
+        <sc-for list="{{difficulty}}" as="d" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: 200px 1fr 46px 44px;
+                      align-items: center; gap: 12px; padding: 4px 0;">
+            <span style="font-size: 12.5px; color: #4b5563;">{{ d.name }}</span>
+            <div style="height: 14px; background: #eceff4; border-radius: 3px; overflow: hidden;">
+              <div style="{{ d.bar }}"></div>
+            </div>
+            <span style="font-size: 12.5px; font-weight: 620;
+                         font-variant-numeric: tabular-nums;">{{ d.pct }}</span>
+            <span style="font-size: 11.5px; color: #79818f;">{{ d.count }}</span>
+          </div>
+        </sc-for>
+        <p style="font-size: 12.5px; color: #79818f; margin: 14px 0 0;">A challenge near the top
+          usually means the <em>lesson before it</em> needs another pass, not that the trainees
+          need one.</p>
+      </div>
+
+      <p style="font-size: 12.5px; color: #79818f; margin: 14px 0 0;">Pick anyone on the left and
+        this pane becomes their record — the roster stays put, so you never scroll back to it.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const statusFor = (p) => (p >= 80 ? '#0ca30c' : p >= 40 ? '#fab219' : '#d03b3b');
+
+    const roster = [
+      ['Ayesha Malik', 8], ['Bilal Hussain', 8], ['Sara Ahmed', 8], ['Ali Khan', 7],
+      ['Zara Sheikh', 7], ['Hamza Iqbal', 6], ['Maryam Javed', 4], ['Usman Tariq', 4],
+      ['Noor Fatima', 3], ['Faisal Raza', 2], ['Iqra Nawaz', 2], ['Danish Butt', 1],
+    ].map(([name, solved]) => {
+      const pct = Math.round((solved / 8) * 100);
+      return {
+        name, solved,
+        initials: name.split(' ').map((w) => w[0]).join(''),
+        bar: 'height:5px;border-radius:999px;width:' + pct + '%;background:' + statusFor(pct) + ';',
+      };
+    });
+
+    const difficulty = [
+      ['Class Average', 25, '3/12'], ['Two Sum, the Right Way', 50, '6/12'],
+      ['Grade & Fee Classifier', 58, '7/12'], ['Small Utility Library', 58, '7/12'],
+      ['Class Roster Cleanup', 67, '8/12'], ['Manual Statistics', 67, '8/12'],
+      ['Order Eligibility Flags', 83, '10/12'], ['Grocery Bill Receipt', 92, '11/12'],
+    ].map(([name, pct, count]) => ({
+      name, pct: pct + '%', count,
+      bar: 'height:14px;border-radius:3px;width:' + pct + '%;background:' + statusFor(pct) + ';',
+    }));
+
+    return { roster, difficulty };
+  }
+}
+</script>
+</body>
+</html>

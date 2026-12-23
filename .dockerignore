@@ -1,0 +1,15 @@
+# Keep the build context to the application. Everything below is either
+# local state, a secret, or irrelevant to the running server.
+.git
+.venv
+__pycache__/
+*.pyc
+.env
+data/
+design/
+docs/
+deploy/
+grader-image/
+demo_data.py
+migrate_add_authorship_v2.py
+.DS_Store

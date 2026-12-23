@@ -1,0 +1,58 @@
+{# Right pane: the full results matrix.
+   It lives in its own pane rather than under the charts because at 8
+   challenges it is already wider than the pane, and at 24 it will need
+   every pixel. Horizontal scroll is confined here instead of pushing the
+   whole page sideways. #}
+<div class="card-head" style="margin-bottom:12px">
+  <h3 style="font-size:17px;letter-spacing:-.015em">Results grid</h3>
+  <span class="hint">Best score per trainee per challenge</span>
+</div>
+
+<div class="card card-flush">
+  <div class="table-scroll">
+    <table class="grid-table">
+      <thead>
+        <tr>
+          <th style="min-width:168px">Trainee</th>
+          {% for c in challenges %}
+            <th class="rot"><div>{{ "%02d"|format(c.topic.number) }} · {{ c.title }}</div></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in roster %}
+        <tr>
+          <td><a href="?trainee={{ r.user.id }}">{{ r.user.full_name }}</a></td>
+          {% for c in challenges %}
+            {% set s = grid.get((r.user.id, c.id)) %}
+            <td class="cell">
+              {% if s %}
+                <a class="h{{ heat_class(s.score_percent) }}" href="/submission/{{ s.id }}"
+                   title="{{ r.user.full_name }} — {{ c.title }}: {{ s.status|status_label }}, {{ s.score_percent }}%">{{ s.score_percent }}</a>
+              {% else %}
+                <span class="h0" title="Not attempted">·</span>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row" style="justify-content:space-between;margin-top:10px">
+  <p class="muted" style="font-size:12.5px;margin:0">
+    {% if submission_count %}
+      Click a cell to read the submission, or a name to open their record.
+    {% else %}
+      Nothing submitted yet — every cell fills in as work comes in.
+    {% endif %}
+  </p>
+  <div class="row" style="gap:7px;font-size:12px;color:var(--text-dim)">
+    <span>0</span>
+    <span class="swatch h1"></span><span class="swatch h2"></span>
+    <span class="swatch h3"></span><span class="swatch h4"></span><span class="swatch h5"></span>
+    <span>100</span>
+  </div>
+</div>

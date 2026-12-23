@@ -1,0 +1,26 @@
+{# Locked trophies are shown alongside earned ones, with their requirement and
+   how far along they are. A trophy you cannot see is not a goal. #}
+<div class="card tier-{{ tier_slug|default('gold') }}">
+  <div class="card-head">
+    <h3>{{ trophy_heading|default('Trophies') }}</h3>
+    <span class="hint">{{ trophies|selectattr('earned')|list|length }} of {{ trophies|length }}</span>
+  </div>
+  <div class="trophy-grid">
+    {% for t in trophies %}
+      <div class="trophy {{ 'earned' if t.earned else 'locked' }}" style="--i:{{ loop.index0 }}"
+           title="{{ t.description }}">
+        <div class="trophy-medal">{{ charts.trophy_icon(t.icon, 24) }}</div>
+        <div class="trophy-name">{{ t.name }}</div>
+        <div class="trophy-desc">{{ t.description }}</div>
+        {% if not t.earned %}
+          <div class="trophy-track">
+            <div class="trophy-fill" style="--w:{{ t.percent }}%"></div>
+          </div>
+          <div class="trophy-progress">{{ t.have }} / {{ t.need }}</div>
+        {% else %}
+          <div class="trophy-progress trophy-got">Earned</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>

@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Challenges{% endblock %}
+{% block body %}
+
+<div class="page-head">
+  <div>
+    <h1>Hello, {{ user.full_name.split()[0] }}</h1>
+    <p class="sub" style="margin:0">
+      {% if batch %}{{ batch.name }}{% else %}Not enrolled in a batch yet{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if not batch %}
+  <div class="notice notice-warn">
+    You're not enrolled in an active batch yet. Your instructor needs to add you to one.
+  </div>
+{% endif %}
+
+{% if perf %}
+{# ====================== THE HERO ======================
+   Everything a trainee needs to feel oriented in one band: where they stand,
+   who is just ahead, and the single next thing that moves them up. This is the
+   first screen after signing in, so the motivation belongs HERE — not behind a
+   tab most people never open. #}
+<div class="hero tier-{{ perf.tier_slug }}">
+  <div class="hero-ring">
+    {{ charts.tier_ring(perf.overall, perf.tier_slug, 132) }}
+    <div class="hero-tier">{{ perf.tier }}</div>
+  </div>
+
+  <div class="hero-body">
+    {# The headline is whichever goal is actually still open. Once someone
+       reaches Gold the tier stops being a target, so the person one place
+       above them becomes the headline instead — otherwise the top tier reads
+       as "nothing left to do" to someone sitting fifth of twelve. #}
+    {% if perf.needed %}
+      <h2 class="hero-goal">
+        Solve <strong>{{ perf.needed }} more</strong>
+        {{ 'challenge' if perf.needed == 1 else 'challenges' }} to reach
+        <strong class="hero-next">{{ perf.next_tier }}</strong>
+      </h2>
+    {% elif board.chasing %}
+      <h2 class="hero-goal">
+        <strong>{{ board.chasing.gap }} point{{ '' if board.chasing.gap == 1 else 's' }}</strong>
+        behind <strong class="hero-next">{{ board.chasing.row.user.full_name }}</strong>
+      </h2>
+    {% elif perf.next_tier %}
+      <h2 class="hero-goal">
+        <strong class="hero-next">{{ perf.next_tier }}</strong> starts at
+        {{ perf.next_floor }} — you're on {{ perf.overall }}
+      </h2>
+    {% else %}
+      <h2 class="hero-goal">
+        Top of the batch, on <strong class="hero-next">{{ perf.tier }}</strong>
+      </h2>
+    {% endif %}
+
+    {% if board.chasing %}
+      <div class="hero-chase">
+        <div class="chase-bar">
+          <span class="chase-you" style="--w:{{ board.me.score }}%"></span>
+          <span class="chase-mark" style="left:{{ board.chasing.row.score }}%"></span>
+        </div>
+        <p class="hero-chase-text">
+          {% if perf.needed %}
+            <strong>{{ board.chasing.gap }} point{{ '' if board.chasing.gap == 1 else 's' }}</strong>
+            behind {{ board.chasing.row.user.full_name }}, one place up —
+          {% else %}
+            {{ board.chasing.row.user.full_name }} is on {{ board.chasing.row.score }}, you're on {{ board.me.score }} —
+          {% endif %}
+          pass them and you move to
+          {{ board.chasing.row.rank }}{{ 'st' if board.chasing.row.rank == 1 else 'nd' if board.chasing.row.rank == 2 else 'rd' if board.chasing.row.rank == 3 else 'th' }}
+          of {{ board.rows|length }}.
+        </p>
+      </div>
+    {% elif board.at_top %}
+      <p class="hero-chase-text" style="margin-top:12px">
+        {{ charts.trophy_icon('crown', 15) }}
+        <strong>Top of the batch</strong> on {{ board.me.score }} points.
+      </p>
+    {% endif %}
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="v">{{ board.me.rank }}<small>/{{ board.rows|length }}</small></span>
+        <span class="k">Rank</span>
+      </div>
+      <div class="hero-stat">
+        <span class="v">{{ solved }}<small>/{{ challenges|length }}</small></span>
+        <span class="k">Solved</span>
+      </div>
+      {# While the batch is running this is momentum. Once it has finished the
+         count is 0 forever, and a 0 in a row of achievements reads as "you
+         have done nothing" to someone who solved the lot months ago — so it
+         becomes the date they last solved instead. #}
+      <div class="hero-stat">
+        {% if momentum.live %}
+          <span class="v">{{ momentum.recent }}</span>
+          <span class="k">Last {{ momentum.days }} days</span>
+        {% elif momentum.last_solved %}
+          <span class="v hero-stat-date">{{ momentum.last_solved|date }}</span>
+          <span class="k">Last solved</span>
+        {% else %}
+          <span class="v">—</span>
+          <span class="k">Not started</span>
+        {% endif %}
+      </div>
+      <div class="hero-stat">
+        <span class="v">{{ trophies|selectattr('earned')|list|length }}<small>/{{ trophies|length }}</small></span>
+        <span class="k">Trophies</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ====================== TROPHIES + WHO'S AHEAD ====================== #}
+<div class="split-wide">
+  <div class="card tier-{{ perf.tier_slug }}">
+    <div class="card-head">
+      <h3>Trophies</h3>
+      <a class="hint" href="/profile">See all on your profile →</a>
+    </div>
+    <div class="trophy-strip">
+      {% for t in trophies %}
+        <div class="trophy-chip {{ 'earned' if t.earned else 'locked' }}" style="--i:{{ loop.index0 }}"
+             title="{{ t.name }} — {{ t.description }}{{ '' if t.earned else ' (' ~ t.have ~ ' of ' ~ t.need ~ ')' }}">
+          <span class="trophy-chip-medal">{{ charts.trophy_icon(t.icon, 20) }}</span>
+          <span class="trophy-chip-name">{{ t.name }}</span>
+          {% if not t.earned %}<span class="trophy-chip-prog">{{ t.have }}/{{ t.need }}</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% set nearest = trophies|rejectattr('earned')|sort(attribute='percent', reverse=true)|first %}
+    {% if nearest %}
+      <p class="muted" style="font-size:12.5px;margin:14px 0 0">
+        Closest one left — <strong style="color:var(--text)">{{ nearest.name }}</strong>:
+        {{ nearest.description|lower }}. You're {{ nearest.have }} of {{ nearest.need }}.
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>Who's ahead</h3>
+      <a class="hint" href="/profile">Full leaderboard →</a>
+    </div>
+    {# Top three plus the viewer and the person directly above them — enough to
+       see the shape of the batch without printing a full ranking on the page
+       everyone lands on. #}
+    {% set shown = [] %}
+    {% for r in board.rows %}
+      {% if loop.index <= 3
+            or (board.me and r.user.id == board.me.user.id)
+            or (board.chasing and r.user.id == board.chasing.row.user.id) %}
+        {% set _ = shown.append(r) %}
+      {% endif %}
+    {% endfor %}
+    {% for r in shown %}
+      {% set gap = loop.index0 > 0 and (shown[loop.index0 - 1].rank + 1) < r.rank %}
+      {% if gap %}<div class="board-gap">···</div>{% endif %}
+      <div class="mini-row {{ 'mine' if board.me and r.user.id == board.me.user.id }}{{ ' target' if board.chasing and r.user.id == board.chasing.row.user.id }}"
+           style="--i:{{ loop.index0 }}">
+        <span class="mini-rank">{{ r.rank }}</span>
+        <span class="avatar avatar-sm tier-{{ r.tier_slug or 'bronze' }}">{{ r.user.full_name.split()[0][0] }}{{ r.user.full_name.split()[-1][0] if r.user.full_name.split()|length > 1 else '' }}</span>
+        <span class="mini-name">
+          {{ r.user.full_name }}
+          {% if board.me and r.user.id == board.me.user.id %}<span class="pill pill-admin">you</span>{% endif %}
+          {% if board.chasing and r.user.id == board.chasing.row.user.id %}<span class="pill pill-muted">next up</span>{% endif %}
+        </span>
+        <span class="mini-track"><span class="mini-fill tier-{{ r.tier_slug or 'bronze' }}"
+              style="--w:{{ r.score }}%;--i:{{ loop.index0 }}"></span></span>
+        <span class="mini-score">{{ r.score }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if challenges %}
+{# ====================== WORK ====================== #}
+<div class="split-wide">
+  <div class="card">
+    <div class="card-head">
+      <h3>Your progress</h3>
+      <span class="hint">{{ total_attempts }} attempt{{ '' if total_attempts == 1 else 's' }} so far</span>
+    </div>
+    <div class="row" style="gap:24px;align-items:center;flex-wrap:nowrap">
+      {{ charts.donut(solved, challenges|length, "solved", 122) }}
+      <div style="flex:1 1 auto;min-width:0">
+        {{ charts.status_bar(solved, partial, failed, untried) }}
+        {{ charts.legend([("pass", "Solved"), ("partial", "Partial"),
+                          ("fail", "Failed"), ("none", "Not attempted")]) }}
+        <p class="muted" style="font-size:13px;margin:14px 0 0">
+          Every challenge stays open — resubmit as many times as you like, and
+          only your best score counts.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>Where to focus</h3>
+      <span class="hint">Weakest first</span>
+    </div>
+    {{ charts.hbars(breakdown[:6]) }}
+    <p class="muted" style="font-size:12.5px;margin:14px 0 0">
+      Your best score on each challenge so far. Anything under 100% has test
+      cases still failing — open it and the results page shows which.
+    </p>
+  </div>
+</div>
+
+<h2>Your challenges</h2>
+<div class="card card-flush">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th>Challenge</th>
+          <th>Topic</th>
+          <th>Difficulty</th>
+          <th>Status</th>
+          <th class="num">Best</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in challenges %}
+        {% set s = best.get(c.id) %}
+        <tr>
+          <td class="muted mono" style="font-size:12px">{{ "%02d"|format(c.topic.number) }}</td>
+          <td><a href="/challenge/{{ c.slug }}"><strong>{{ c.title }}</strong></a></td>
+          <td class="muted">{{ c.topic.title }}</td>
+          <td><span class="pill pill-{{ c.difficulty.value }}">{{ c.difficulty.value }}</span></td>
+          <td>
+            {% if s %}
+              <span class="pill pill-{{ s.status|status_class }}">{{ s.status|status_label }}</span>
+            {% else %}
+              <span class="pill pill-muted">Not attempted</span>
+            {% endif %}
+          </td>
+          <td class="num">
+            {% if s %}<strong>{{ s.score_percent }}%</strong>{% else %}<span class="muted">—</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% elif batch %}
+<div class="empty">
+  <p><strong>No challenges assigned yet.</strong></p>
+  <p>They appear here after each session.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Tests — {{ challenge.title }}{% endblock %}
+{% block body %}
+<div class="breadcrumb">
+  <a href="/admin/content">Content</a> ›
+  <a href="/admin/challenge/{{ challenge.id }}/edit">{{ challenge.title }}</a> › Tests
+</div>
+<h1>Test cases</h1>
+<p class="sub">{{ challenge.title }}</p>
+
+{% if not challenge.test_cases %}
+  <div class="notice notice-warn">
+    No test cases yet. A challenge with no tests can't be graded — trainees
+    would see a grader error rather than a score.
+  </div>
+{% endif %}
+
+<div class="split">
+  <div>
+    {% for t in challenge.test_cases %}
+      <div class="card card-tight">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <strong style="font-size:14px">{{ t.name }}</strong>
+            {% if t.is_hidden %}
+              <span class="pill pill-muted">hidden</span>
+            {% else %}
+              <span class="pill pill-pass">sample</span>
+            {% endif %}
+            <span class="muted" style="font-size:12.5px">{{ t.points }} pt{{ '' if t.points == 1 else 's' }}</span>
+          </div>
+          <form method="post" action="/admin/test/{{ t.id }}/delete">
+            <button class="linkish" style="font-size:12.5px;color:var(--fail)">Delete</button>
+          </form>
+        </div>
+        <div class="grid-2" style="margin-top:10px">
+          <div><div class="io-label">Input</div><pre class="io-block">{{ t.stdin }}</pre></div>
+          <div><div class="io-label">Expected output</div><pre class="io-block">{{ t.expected_stdout }}</pre></div>
+        </div>
+      </div>
+    {% endfor %}
+
+    {% if challenge.test_cases and challenge.reference_solution.strip() %}
+      <form method="post" action="/admin/challenge/{{ challenge.id }}/verify">
+        <button class="btn-ghost">Verify answer key against these tests</button>
+      </form>
+      <p class="muted" style="font-size:12.5px">
+        Runs your reference solution against every test case above. Do this
+        before assigning — a test case with subtly wrong expected output marks
+        every correct trainee wrong, and you'd only find out when someone complains.
+      </p>
+    {% endif %}
+  </div>
+
+  <div>
+    <h2 style="margin-top:0">Add a test case</h2>
+    <form method="post" action="/admin/challenge/{{ challenge.id }}/tests" class="card">
+      <label>Name</label>
+      <input type="text" name="name" placeholder="Sample case">
+      <label>Input <span class="hint">— fed to the program as stdin</span></label>
+      <textarea name="stdin" rows="5" class="editor" spellcheck="false"></textarea>
+      <label>Expected output</label>
+      <textarea name="expected_stdout" rows="5" class="editor" spellcheck="false"></textarea>
+      <div class="grid-2">
+        <div>
+          <label>Points</label>
+          <input type="number" name="points" value="1" min="1">
+        </div>
+        <div>
+          <label>Visibility</label>
+          <div class="row" style="margin-top:8px">
+            <label style="font-weight:400;margin:0">
+              <input type="checkbox" name="is_hidden" value="1" style="width:auto"> Hidden
+            </label>
+          </div>
+        </div>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">
+        Sample tests are shown in the problem statement and their diff is shown
+        on failure. Hidden tests report only pass/fail, so the answer can't be
+        hardcoded.
+      </p>
+      <div style="margin-top:12px"><button>Add test case</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

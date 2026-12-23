@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Topics{% endblock %}
+{% block body %}
+
+<div class="page-head">
+  <div>
+    <h1>Topics</h1>
+    <p class="sub" style="margin:0">
+      What we've covered{% if batch %} in {{ batch.name }}{% endif %}.
+    </p>
+  </div>
+  {% if not user.is_admin and topics %}
+    {% set tally = namespace(solved=0, total=0) %}
+    {% for t in topics %}{% for c in t.challenges %}
+      {% set tally.total = tally.total + 1 %}
+      {% if best.get(c.id) and best[c.id].status.value == 'accepted' %}
+        {% set tally.solved = tally.solved + 1 %}
+      {% endif %}
+    {% endfor %}{% endfor %}
+    <div class="topic-tally">
+      <strong class="tnum">{{ tally.solved }}</strong><span>of {{ tally.total }} solved</span>
+    </div>
+  {% endif %}
+</div>
+
+{% if topics %}
+  <div class="topic-list">
+    {% for t in topics %}
+      <div class="topic-row">
+        <span class="topic-num mono">{{ "%02d"|format(t.number) }}</span>
+        <div class="topic-body">
+          <h3 class="topic-title">{{ t.title }}</h3>
+          {% if t.summary %}<p class="topic-summary">{{ t.summary }}</p>{% endif %}
+
+          {% if t.challenges %}
+            <div class="topic-chips">
+              {% for c in t.challenges %}
+                {% set s = best.get(c.id) %}
+                {% set state = 'solved' if s and s.status.value == 'accepted'
+                               else ('tried' if s else 'new') %}
+                <a class="topic-chip topic-chip-{{ state }}" href="/challenge/{{ c.slug }}">
+                  <span class="topic-chip-dot" aria-hidden="true"></span>
+                  {{ c.title }}
+                  <span class="vh">
+                    {{ 'solved' if state == 'solved' else 'attempted' if state == 'tried' else 'not started' }}
+                  </span>
+                </a>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {# The teaching file is a path into the instructor's own repo. It
+             tells them which file to open; it tells a trainee nothing, and
+             reads as debug output left in. #}
+          {% if t.teaching_file and user.is_admin %}
+            <p class="topic-file mono">{{ t.teaching_file }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p><strong>Nothing assigned yet.</strong></p>
+    <p class="muted">Topics appear here as your instructor assigns their challenges.</p>
+  </div>
+{% endif %}
+{% endblock %}

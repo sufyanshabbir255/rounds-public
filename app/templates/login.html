@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+
+{# Full-bleed: the brand panel runs to the edge of the window, so the page
+   cannot use the standard centred wrapper. #}
+{% block main_class %}auth{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+<div class="auth-split">
+
+  {# ---------------- brand side ---------------- #}
+  <aside class="auth-brand">
+    <div class="auth-brand-inner">
+      <div class="auth-logo">
+        <span class="auth-logo-mark">R</span>
+        <span class="auth-logo-word">Rounds</span>
+      </div>
+
+      <h1 class="display-l auth-headline">
+        Every batch you teach, kept for good.
+      </h1>
+
+      <p class="auth-lede">
+        Trainees solve real problems and are graded the moment they submit.
+        You see who is stuck, who is flying, and exactly how they got there —
+        eight batches later, still.
+      </p>
+
+      <ul class="auth-points">
+        <li><span class="auth-tick" aria-hidden="true"></span>Graded automatically against hidden tests</li>
+        <li><span class="auth-tick" aria-hidden="true"></span>Every attempt kept, including the ones that failed</li>
+        <li><span class="auth-tick" aria-hidden="true"></span>Batch by batch, year after year</li>
+      </ul>
+
+      {% if stats %}
+        <div class="auth-stats">
+          {# Pluralised properly. "1 BATCHES" on the first screen of a demo is
+             the kind of detail people read as carelessness everywhere else. #}
+          <div><strong class="tnum">{{ stats.batches }}</strong><span>batch{{ '' if stats.batches == 1 else 'es' }}</span></div>
+          <div><strong class="tnum">{{ stats.trainees }}</strong><span>trainee{{ '' if stats.trainees == 1 else 's' }}</span></div>
+          <div><strong class="tnum">{{ stats.submissions }}</strong><span>submission{{ '' if stats.submissions == 1 else 's' }}</span></div>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  {# ---------------- form side ---------------- #}
+  <section class="auth-form-side">
+    <div class="auth-form-inner">
+      <h2 class="auth-title">Sign in</h2>
+      <p class="sub auth-sub">Welcome back.</p>
+
+      {% if error %}<div class="notice notice-fail">{{ error }}</div>{% endif %}
+
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label>Email</label>
+        <input type="email" name="email" required autofocus autocomplete="username">
+        <label>Password</label>
+        <input type="password" name="password" required autocomplete="current-password">
+        <button class="btn-brand" style="width:100%;margin-top:18px">Sign in</button>
+      </form>
+
+      {% if dev_accounts %}
+        {# Only rendered when DEV_LOGIN_ANY_PASSWORD is on, which the app
+           refuses to start with in production — so this can never expose real
+           accounts on a live site. #}
+        {# The WARNING stays visible. It tells whoever is running this that any
+           password opens any account, and hiding it to tidy the screen up is
+           how a dev flag ends up in production. Only the list of accounts
+           folds away — that is the clutter, not the notice.
+           <details> rather than a scripted toggle: no JavaScript to fail, and
+           the keyboard and screen-reader behaviour comes for free. #}
+        <div class="notice notice-warn auth-dev-note">
+          <strong>Development mode.</strong> Any password works for any account.
+        </div>
+
+        <details class="auth-accounts-wrap">
+          <summary class="auth-accounts-toggle">
+            <span>Sign in as someone</span>
+            <span class="auth-accounts-count">{{ dev_accounts|length }}</span>
+          </summary>
+        <div class="auth-accounts">
+          {% for a in dev_accounts %}
+            <form method="post" action="/dev-login/{{ a.id }}" class="auth-account">
+              <span class="auth-avatar" aria-hidden="true">{{ a.full_name[:1] }}</span>
+              <span class="auth-account-who">
+                <strong>{{ a.full_name }}</strong>
+                {% if a.is_admin %}<span class="pill pill-admin">instructor</span>{% endif %}
+                <span class="auth-account-email mono">{{ a.email }}</span>
+              </span>
+              <button class="btn-ghost btn-sm nowrap">Sign in</button>
+            </form>
+          {% endfor %}
+        </div>
+        </details>
+
+        <p class="muted auth-hint">
+          Need an account of your own?
+          <code>python manage.py create-admin you@example.com "Your Name"</code>
+        </p>
+      {% else %}
+        <p class="muted auth-hint">
+          No account? Your instructor creates it and gives you a temporary password.
+        </p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+# /etc/caddy/Caddyfile
+#
+# Caddy gets and renews the certificate on its own. It needs the hostname to
+# already resolve to this machine before it will succeed, so point DNS first.
+#
+# Replace the hostname below. If company DNS is slow, sslip.io resolves
+# without any DNS setup at all and Let's Encrypt will issue for it:
+#     rounds.203-0-113-45.sslip.io   (your public IP, dots as dashes)
+
+rounds.example.com {
+	encode gzip
+
+	# Session cookies are marked `secure` when ENVIRONMENT=prod, so they are
+	# not sent over plain HTTP and nobody could stay logged in without TLS.
+	#
+	# The long timeout is not padding: a submission is graded while the trainee
+	# waits, the app's ceiling is 15s per test case, and a challenge can have
+	# several — so the proxy must not give up before the grader does.
+	reverse_proxy 127.0.0.1:8000 {
+		transport http {
+			response_header_timeout 120s
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+	}
+
+	log {
+		output file /var/log/caddy/rounds.log
+	}
+}

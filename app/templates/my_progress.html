@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My progress{% endblock %}
+{% block body %}
+<h1>My progress</h1>
+<p class="sub">Everything you've submitted, across every batch you've been in.</p>
+
+{% for entry in per_batch %}
+  <h2>
+    {{ entry.batch.name }}
+    {% if entry.batch.is_archived %}<span class="pill pill-muted">archived</span>{% endif %}
+  </h2>
+
+  {% if entry.challenges %}
+    <div class="card" style="margin-bottom:14px">
+      <div class="row" style="gap:26px;align-items:center;flex-wrap:nowrap">
+        {{ charts.donut(entry.solved, entry.challenges|length, "solved") }}
+        <div style="flex:1 1 auto;min-width:0">
+          {{ charts.status_bar(entry.solved, entry.partial, entry.failed, entry.untried) }}
+          {{ charts.legend([("pass", "Solved"), ("partial", "Partial"),
+                            ("fail", "Failed"), ("none", "Not attempted")]) }}
+          <p class="muted" style="font-size:12.5px;margin:12px 0 0">
+            One block per challenge assigned to this batch, by your best score.
+          </p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if entry.challenges %}
+    <div class="card" style="padding:0">
+    <div class="table-scroll">
+    <table>
+      {# "When" belongs on a page the nav calls History. Without it the table
+         says what happened but never when, which is the question you open a
+         history for. #}
+      <thead><tr><th>Challenge</th><th>Topic</th><th>Status</th><th class="num">Tests</th><th class="num">Score</th><th class="nowrap">Last attempt</th></tr></thead>
+      <tbody>
+      {% for c in entry.challenges %}
+        {% set s = entry.best.get(c.id) %}
+        <tr>
+          <td><a href="/challenge/{{ c.slug }}">{{ c.title }}</a></td>
+          <td class="muted">{{ "%02d"|format(c.topic.number) }} — {{ c.topic.title }}</td>
+          <td>
+            {% if s %}
+              <a href="/submission/{{ s.id }}"><span class="pill pill-{{ s.status|status_class }}">{{ s.status|status_label }}</span></a>
+            {% else %}
+              <span class="pill pill-muted">Not attempted</span>
+            {% endif %}
+          </td>
+          <td class="num">{% if s %}{{ s.tests_passed }}/{{ s.tests_total }}{% else %}—{% endif %}</td>
+          <td class="num">{% if s %}{{ s.score_percent }}%{% else %}—{% endif %}</td>
+          <td class="muted nowrap" style="font-size:12.5px">
+            {% if s %}{{ s.created_at|date }}{% else %}—{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    </div>
+  {% else %}
+    <div class="empty">No challenges assigned in this batch.</div>
+  {% endif %}
+{% else %}
+  <div class="empty">You're not enrolled in any batch yet.</div>
+{% endfor %}
+{% endblock %}

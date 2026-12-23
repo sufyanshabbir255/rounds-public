@@ -1,0 +1,59 @@
+{# Shared by the trainee's own profile and the instructor's view of it, so both
+   sides are looking at exactly the same figures — an instructor should never
+   see a different score from the person it describes. #}
+<div class="card perf tier-{{ perf.tier_slug }}">
+  <div class="card-head">
+    <h3>{{ tier_heading|default('Performance') }}</h3>
+    <span class="hint">{{ tier_hint|default('Across this batch') }}</span>
+  </div>
+
+  <div class="perf-top">
+    <div class="perf-badge">
+      {{ charts.tier_ring(perf.overall, perf.tier_slug) }}
+      <div class="perf-tier">{{ perf.tier }}</div>
+    </div>
+
+    <div class="perf-parts">
+      {% for c in perf.components %}
+        <div class="perf-part" style="--i:{{ loop.index0 }}">
+          <div class="perf-part-head">
+            <span class="perf-part-label">{{ c.label }}</span>
+            <span class="perf-part-value">{{ c.value }}%</span>
+          </div>
+          <div class="perf-track">
+            <div class="perf-fill" style="--w:{{ c.value }}%"></div>
+          </div>
+          <p class="perf-part-detail">{{ c.detail }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {{ charts.tier_scale(perf.overall, perf.thresholds) }}
+
+  {# The goal line. This is the part people actually read. #}
+  {% if perf.needed %}
+    <div class="goal">
+      <span class="goal-icon">{{ charts.trophy_icon('flag', 18) }}</span>
+      <span>
+        <strong>{{ perf.needed }} more solved</strong>
+        {{ 'challenge' if perf.needed == 1 else 'challenges' }} reaches
+        <strong class="goal-tier">{{ perf.next_tier }}</strong>.
+        {% if is_self %}You're on {{ perf.tier }} at {{ perf.overall }} out of 100.{% endif %}
+      </span>
+    </div>
+  {% elif perf.next_tier %}
+    <div class="goal">
+      <span class="goal-icon">{{ charts.trophy_icon('flag', 18) }}</span>
+      <span>
+        {{ perf.next_tier }} starts at {{ perf.next_floor }}.
+        Solving everything assigned would get there.
+      </span>
+    </div>
+  {% else %}
+    <div class="goal goal-top">
+      <span class="goal-icon">{{ charts.trophy_icon('crown', 18) }}</span>
+      <span><strong>Gold</strong> — the top tier{{ ', and everything assigned is solved' if perf.solved == perf.assigned else '' }}.</span>
+    </div>
+  {% endif %}
+</div>

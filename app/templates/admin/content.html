@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Content{% endblock %}
+{% block body %}
+<h1>Topics &amp; challenges</h1>
+<p class="sub">The course content itself. Assign challenges to a batch from that batch's page.</p>
+
+<div class="split">
+  <div>
+    {% for t in topics %}
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0"><span class="muted mono">{{ "%02d"|format(t.number) }}</span>&nbsp; {{ t.title }}</h3>
+        <a class="btn btn-ghost btn-sm" href="/admin/challenge/new?topic_id={{ t.id }}">+ Challenge</a>
+      </div>
+      {% if t.summary %}<p class="muted" style="font-size:13.5px;margin:8px 0 0">{{ t.summary }}</p>{% endif %}
+      {% for c in t.challenges %}
+        <div class="row" style="justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div>
+            <a href="/challenge/{{ c.slug }}">{{ c.title }}</a>
+            <span class="pill pill-{{ c.difficulty.value }}">{{ c.difficulty.value }}</span>
+            <span class="muted" style="font-size:12.5px">
+              {{ c.test_cases|length }} test{{ '' if c.test_cases|length == 1 else 's' }}
+            </span>
+            {# Two different states wearing one badge. A challenge with no
+               tests YET needs work; one that cannot be auto-graded at all is
+               finished, and saying "no tests" about it sends the instructor
+               hunting for a mistake that isn't there. #}
+            {% if not c.test_cases %}
+              {% if c.autograde_note %}
+                <span class="pill pill-muted">manual review</span>
+              {% else %}
+                <span class="pill pill-warn">no tests</span>
+              {% endif %}
+            {% endif %}
+          </div>
+          <div class="row">
+            <a class="btn btn-ghost btn-sm" href="/admin/challenge/{{ c.id }}/tests">Tests</a>
+            <a class="btn btn-ghost btn-sm" href="/admin/challenge/{{ c.id }}/edit">Edit</a>
+          </div>
+        </div>
+        {% if c.autograde_note %}
+          <p class="autograde-note">{{ c.autograde_note }}</p>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty">No topics yet.</div>
+    {% endfor %}
+  </div>
+
+  <div>
+    <h2 style="margin-top:0">New topic</h2>
+    <form method="post" action="/admin/topics" class="card">
+      <label>Number</label>
+      <input type="number" name="number" required min="1" placeholder="11">
+      <label>Title</label>
+      <input type="text" name="title" required placeholder="Strings deep dive">
+      <label>Summary <span class="hint">— optional</span></label>
+      <textarea name="summary" rows="2" placeholder="Indexing, slicing, and the string methods that matter."></textarea>
+      <label>Teaching file <span class="hint">— optional path in the repo</span></label>
+      <input type="text" name="teaching_file" placeholder="topics/11-strings.py">
+      <div style="margin-top:14px"><button>Add topic</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

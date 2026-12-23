@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #f4f5f7; color: #10131a; font-size: 15px; line-height: 1.6;
+           -webkit-font-smoothing: antialiased; }
+    a { color: #2a78d6; text-decoration: none; }
+    a:hover { color: #1f63b8; text-decoration: underline; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid #dde1e8; }
+    thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .055em;
+               color: #79818f; font-weight: 640; background: #f1f3f6; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="background: #f4f5f7; padding: 24px 22px 30px;">
+  <div style="max-width: 1240px; margin: 0 auto;">
+
+    <div style="font-size: 11.5px; font-weight: 640; text-transform: uppercase;
+                letter-spacing: .07em; color: #79818f; margin-bottom: 14px;">Tabs direction —
+      Trainees tab</div>
+
+    <div style="display: flex; gap: 2px; border-bottom: 1px solid #dde1e8; margin-bottom: 20px;">
+      <span style="padding: 10px 16px; font-size: 14px; color: #4b5563; font-weight: 500;">Overview</span>
+      <span style="padding: 10px 16px; font-size: 14px; color: #1a5299; font-weight: 620;
+                   border-bottom: 2px solid #2a78d6; margin-bottom: -1px; display: flex;
+                   align-items: center; gap: 7px;">Trainees<span style="background: #e9f1fc;
+        color: #1a5299; border-radius: 999px; padding: 1px 7px; font-size: 11.5px;
+        font-weight: 620;">12</span></span>
+      <span style="padding: 10px 16px; font-size: 14px; color: #4b5563; font-weight: 500;
+                   display: flex; align-items: center; gap: 7px;">Challenges<span
+        style="background: #f1f3f6; color: #79818f; border-radius: 999px; padding: 1px 7px;
+        font-size: 11.5px; font-weight: 620;">8</span></span>
+      <span style="padding: 10px 16px; font-size: 14px; color: #4b5563; font-weight: 500;">Manage</span>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                overflow: hidden; margin-bottom: 16px;
+                box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 30px;"></th>
+            <th>Trainee</th>
+            <th class="num">Solved</th>
+            <th style="min-width: 160px;">Progress</th>
+            <th class="num">Attempts</th>
+            <th class="num">Last seen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{roster}}" as="r" hint-placeholder-count="12">
+            <tr>
+              <td style="color: #79818f; font-size: 12px;">{{ r.rank }}</td>
+              <td>
+                <a href="#" style="font-weight: 620;">{{ r.name }}</a>
+                <div style="color: #79818f; font-size: 11.5px;">{{ r.email }}</div>
+              </td>
+              <td class="num">{{ r.solved }}<span style="color: #79818f;">/8</span></td>
+              <td>
+                <div style="height: 7px; background: #eceff4; border-radius: 999px;
+                            overflow: hidden;">
+                  <div style="{{ r.bar }}"></div>
+                </div>
+              </td>
+              <td class="num">{{ r.attempts }}</td>
+              <td class="num" style="color: #79818f; font-size: 13px;">{{ r.seen }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-size: 13px; margin: 24px 0 12px; font-weight: 640; text-transform: uppercase;
+                letter-spacing: .07em; color: #79818f;">Results grid</div>
+    <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                padding: 16px 18px;
+                box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+      <div style="display: grid; grid-template-columns: 156px repeat(8, 1fr); gap: 4px;
+                  margin-bottom: 8px;">
+        <span></span>
+        <sc-for list="{{heads}}" as="h" hint-placeholder-count="8">
+          <span style="font-size: 10.5px; color: #79818f; text-align: center;
+                       font-weight: 600;">{{ h }}</span>
+        </sc-for>
+      </div>
+      <sc-for list="{{heatRows}}" as="row" hint-placeholder-count="12">
+        <div style="display: grid; grid-template-columns: 156px repeat(8, 1fr); gap: 4px;
+                    align-items: center; margin-bottom: 4px;">
+          <span style="font-size: 13px;">{{ row.name }}</span>
+          <sc-for list="{{row.cells}}" as="c" hint-placeholder-count="8">
+            <div style="{{ c.style }}">{{ c.label }}</div>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div style="display: flex; justify-content: flex-end; align-items: center; gap: 7px;
+                  font-size: 12px; color: #79818f; margin-top: 12px;">
+        <span>0</span>
+        <span style="width: 26px; height: 14px; border-radius: 4px; background: #eceff4;
+                     border: 1px solid #c8cfd9;"></span>
+        <span style="width: 26px; height: 14px; border-radius: 4px; background: #b7d3f6;"></span>
+        <span style="width: 26px; height: 14px; border-radius: 4px; background: #86b6ef;"></span>
+        <span style="width: 26px; height: 14px; border-radius: 4px; background: #3987e5;"></span>
+        <span style="width: 26px; height: 14px; border-radius: 4px; background: #1c5cab;"></span>
+        <span>100</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const statusFor = (p) => (p >= 80 ? '#0ca30c' : p >= 40 ? '#fab219' : '#d03b3b');
+    const people = [
+      ['Ayesha Malik', 8, 11, '2h ago'], ['Bilal Hussain', 8, 13, '5h ago'],
+      ['Sara Ahmed', 8, 11, '1d ago'], ['Ali Khan', 7, 12, '1d ago'],
+      ['Zara Sheikh', 7, 12, '2d ago'], ['Hamza Iqbal', 6, 13, '2d ago'],
+      ['Maryam Javed', 4, 9, '4d ago'], ['Usman Tariq', 4, 9, '3d ago'],
+      ['Noor Fatima', 3, 10, '5d ago'], ['Faisal Raza', 2, 7, '6d ago'],
+      ['Iqra Nawaz', 2, 4, '8d ago'], ['Danish Butt', 1, 6, '9d ago'],
+    ];
+    const roster = people.map(([name, solved, attempts, seen], i) => {
+      const pct = Math.round((solved / 8) * 100);
+      return {
+        rank: i + 1, name, solved, attempts, seen,
+        email: name.split(' ')[0].toLowerCase() + '@example.com',
+        bar: 'height:7px;border-radius:999px;width:' + pct + '%;background:' + statusFor(pct) + ';',
+      };
+    });
+
+    const ramp = ['#eceff4', '#b7d3f6', '#86b6ef', '#3987e5', '#1c5cab'];
+    const cellBase = 'border-radius:5px;padding:7px 2px;font-size:11.5px;font-weight:650;' +
+      'text-align:center;font-variant-numeric:tabular-nums;';
+    const heatRows = people.map(([name, solved]) => ({
+      name,
+      cells: Array.from({ length: 8 }, (_, c) => {
+        if (c < solved) return { label: '100', style: cellBase + 'background:' + ramp[4] + ';color:#ffffff;' };
+        if (c === solved) return { label: '0', style: cellBase + 'background:' + ramp[0] +
+          ';color:#10131a;box-shadow:inset 0 0 0 1px #c8cfd9;' };
+        return { label: '·', style: cellBase + 'color:#79818f;opacity:.4;' };
+      }),
+    }));
+
+    return { roster, heatRows, heads: ['01', '02', '03', '05', '06', '07', '09', '10'] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Your profile{% endblock %}
+{% block body %}
+
+<div class="page-head">
+  <div class="row" style="gap:16px;flex-wrap:nowrap">
+    <span class="avatar avatar-lg tier-{{ perf.tier_slug if perf else 'bronze' }}">{{ user.full_name.split()[0][0] }}{{ user.full_name.split()[-1][0] if user.full_name.split()|length > 1 else '' }}</span>
+    <div>
+      <h1>{{ user.full_name }}</h1>
+      <p class="sub" style="margin:0">
+        {% if batch %}{{ batch.name }}{% endif %}
+        {% if board.me %} · ranked {{ board.me.rank }} of {{ board.rows|length }}{% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+
+{% if not perf %}
+  <div class="empty">
+    <p><strong>Nothing assigned yet.</strong></p>
+    <p>Your profile fills in once your instructor assigns a challenge.</p>
+  </div>
+{% else %}
+
+{# ====================== THE CHASE ======================
+   The single most motivating line on the page, so it sits above everything.
+   One named person and an exact gap beats a table of twelve every time. #}
+{% if board.chasing %}
+  <div class="chase">
+    <div class="chase-bar">
+      <span class="chase-you" style="--w:{{ board.me.score }}%"></span>
+      <span class="chase-mark" style="left:{{ board.chasing.row.score }}%"></span>
+    </div>
+    <div class="chase-text">
+      <strong>{{ board.chasing.gap }} point{{ '' if board.chasing.gap == 1 else 's' }}</strong>
+      behind <strong>{{ board.chasing.row.user.full_name }}</strong> —
+      the next place up. You're on {{ board.me.score }}, they're on {{ board.chasing.row.score }}.
+    </div>
+  </div>
+{% elif board.at_top %}
+  <div class="chase chase-lead tier-{{ perf.tier_slug }}">
+    <span class="chase-icon">{{ charts.trophy_icon('crown', 20) }}</span>
+    <div class="chase-text">
+      <strong>You're top of the batch</strong> on {{ board.me.score }} points.
+      {% if board.rows|length > 1 %}
+        {{ board.rows|selectattr('rank', 'equalto', 1)|list|length }} people are level there.
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="split-wide">
+  <div>
+    {% with tier_heading = 'Your performance', tier_hint = batch.name if batch else '', is_self = true %}
+      {% include "_tier_card.html" %}
+    {% endwith %}
+  </div>
+  <div>
+    {% with trophy_heading = 'Your trophies', tier_slug = perf.tier_slug %}
+      {% include "_trophies.html" %}
+    {% endwith %}
+  </div>
+</div>
+
+{# ====================== LEADERBOARD ====================== #}
+<h2>Batch leaderboard</h2>
+<div class="card card-flush">
+  <div class="table-scroll">
+    <table class="board">
+      <thead>
+        <tr>
+          <th style="width:46px">#</th>
+          <th>Trainee</th>
+          <th>Tier</th>
+          <th style="min-width:150px">Score</th>
+          <th class="num">Solved</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in board.rows %}
+        <tr class="{{ 'board-me' if board.me and r.user.id == board.me.user.id }}{{ ' board-target' if board.chasing and r.user.id == board.chasing.row.user.id }}">
+          <td class="board-rank">{{ r.rank }}</td>
+          <td>
+            <div class="row" style="gap:9px;flex-wrap:nowrap">
+              <span class="avatar avatar-sm tier-{{ r.tier_slug or 'bronze' }}">{{ r.user.full_name.split()[0][0] }}{{ r.user.full_name.split()[-1][0] if r.user.full_name.split()|length > 1 else '' }}</span>
+              <span>{{ r.user.full_name }}</span>
+              {% if board.me and r.user.id == board.me.user.id %}<span class="pill pill-admin">you</span>{% endif %}
+              {% if board.chasing and r.user.id == board.chasing.row.user.id %}<span class="pill pill-muted">next up</span>{% endif %}
+            </div>
+          </td>
+          <td><span class="tier-pill tier-{{ r.tier_slug or 'bronze' }}">{{ r.tier or '—' }}</span></td>
+          <td>
+            <div class="row" style="gap:10px;flex-wrap:nowrap">
+              <div class="board-track"><div class="board-fill tier-{{ r.tier_slug or 'bronze' }}"
+                   style="--w:{{ r.score }}%;--i:{{ loop.index0 }}"></div></div>
+              <span class="num-tab" style="font-size:13px;font-weight:640;min-width:26px">{{ r.score }}</span>
+            </div>
+          </td>
+          <td class="num">{{ r.solved }}<span class="muted">/{{ r.assigned }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="muted" style="font-size:12.5px;margin:10px 0 0">
+  Everyone in {{ batch.name if batch else 'the batch' }} sees this board. Score is
+  completion, coverage and persistence averaged — the same three on your card above.
+  It measures progress through what's been assigned, not how quickly you got there.
+</p>
+{% endif %}
+{% endblock %}

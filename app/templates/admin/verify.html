@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Verify — {{ challenge.title }}{% endblock %}
+{% block body %}
+<div class="breadcrumb">
+  <a href="/admin/challenge/{{ challenge.id }}/tests">{{ challenge.title }}</a> › Verify
+</div>
+<h1>Answer key check</h1>
+
+{% set failures = results|selectattr('passed', 'equalto', false)|list %}
+{% if not results %}
+  <div class="notice notice-warn">Nothing to check — add a reference solution and some test cases first.</div>
+{% elif failures %}
+  <div class="notice notice-fail">
+    <strong>{{ failures|length }} of {{ results|length }} test cases disagree with the answer key.</strong>
+    Either the expected output is wrong or the reference solution is. Fix this
+    before assigning — as it stands, correct submissions would be marked wrong.
+  </div>
+{% else %}
+  <div class="notice notice-pass">
+    All {{ results|length }} test cases match the reference solution. Safe to assign.
+  </div>
+{% endif %}
+
+{% for r in results %}
+  <div class="card card-tight">
+    <div class="row">
+      <span class="pill pill-{{ 'pass' if r.passed else 'fail' }}">{{ 'OK' if r.passed else 'MISMATCH' }}</span>
+      <strong style="font-size:14px">{{ r.test.name }}</strong>
+      {% if r.timed_out %}<span class="pill pill-fail">timed out</span>{% endif %}
+    </div>
+    {% if not r.passed %}
+      <div class="grid-3" style="margin-top:10px">
+        <div><div class="io-label">Input</div><pre class="io-block">{{ r.test.stdin }}</pre></div>
+        <div><div class="io-label">Expected (in the test)</div><pre class="io-block">{{ r.test.expected_stdout }}</pre></div>
+        <div><div class="io-label">Answer key printed</div><pre class="io-block">{{ r.actual }}</pre></div>
+      </div>
+      {% if r.stderr %}<div style="margin-top:10px"><div class="io-label">Error</div><pre class="io-block">{{ r.stderr }}</pre></div>{% endif %}
+    {% endif %}
+  </div>
+{% endfor %}
+
+<a class="btn btn-ghost" href="/admin/challenge/{{ challenge.id }}/tests">Back to tests</a>
+{% endblock %}

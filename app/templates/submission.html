@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block title %}Submission result{% endblock %}
+{% block body %}
+
+{# Who is reading this page is NOT the same question as who is an instructor.
+   The submission view is shared: a trainee reads their own work, an instructor
+   reads anyone's. Everything written in the second person — "Try again", "you
+   printed", "your code" — is addressed to the AUTHOR, so it is gated on
+   ownership, not on role. An instructor reading their own test submission
+   still gets "Try again"; the same instructor reading a trainee's does not,
+   because resubmitting there would file the attempt under the INSTRUCTOR's
+   name against a challenge the trainee is being graded on. #}
+{% set is_owner = submission.user_id == user.id %}
+
+<div class="breadcrumb">
+  <a href="/challenge/{{ submission.challenge.slug }}">{{ submission.challenge.title }}</a> › Submission
+</div>
+
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>
+      <span class="pill pill-{{ submission.status|status_class }}"
+            style="font-size:14px;padding:4px 12px">{{ submission.status|status_label }}</span>
+    </h1>
+    <p class="sub">
+      {{ submission.tests_passed }} of {{ submission.tests_total }} tests passed
+      · {{ submission.score_percent }}%
+      · {{ submission.runtime_ms }} ms
+      · {{ submission.created_at|dt }}
+      {% if user.is_admin %}· by <a href="/admin/trainee/{{ submission.user_id }}">{{ submission.user.full_name }}</a>{% endif %}
+    </p>
+  </div>
+  {% if is_owner %}
+    <a class="btn btn-ghost btn-sm" href="/challenge/{{ submission.challenge.slug }}">Try again</a>
+  {% elif user.is_admin %}
+    <a class="btn btn-ghost btn-sm" href="/admin/trainee/{{ submission.user_id }}">
+      {{ submission.user.full_name }}'s record</a>
+  {% endif %}
+</div>
+
+{% if submission.status.value == 'internal_error' and not grading_enabled() %}
+  <div class="notice notice-warn">
+    {% if is_owner %}
+      Saved, but not graded — grading isn't switched on for this site yet.
+      Nothing here reflects whether your code is right.
+    {% else %}
+      Saved, but not graded: this deployment runs with
+      <code>SANDBOX_BACKEND=disabled</code>, so no submission is executed. The
+      code is stored and can be reviewed; the score means nothing.
+    {% endif %}
+  </div>
+{% elif submission.status.value == 'internal_error' %}
+  <div class="notice notice-warn">
+    {% if is_owner %}
+      The grader itself failed to run this — that's a problem on our side, not with
+      your code. Let your instructor know.
+    {% else %}
+      The grader itself failed to run this. The submission was not scored, and
+      nothing here reflects the code that was written. Check that the challenge
+      has test cases and that its answer key verifies.
+    {% endif %}
+  </div>
+{% endif %}
+
+{% if submission.reviewer_note %}
+  <div class="notice notice-info">
+    <strong>Instructor note</strong><br>{{ submission.reviewer_note }}
+  </div>
+{% endif %}
+
+<h2>Test results</h2>
+{% for t in cases %}
+  {% set r = by_case.get(t.id) %}
+  <div class="card card-tight">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <span class="pill pill-{{ 'pass' if r and r.passed else 'fail' }}">
+          {{ 'Passed' if r and r.passed else 'Failed' }}
+        </span>
+        <strong style="font-size:14px">{{ t.name }}</strong>
+        {% if t.is_hidden %}<span class="pill pill-muted">hidden</span>{% endif %}
+      </div>
+      <span class="muted" style="font-size:12px">
+        {% if r %}{{ r.runtime_ms }} ms{% endif %}
+      </span>
+    </div>
+
+    {% if r and r.timed_out %}
+      <div class="notice notice-fail" style="margin:10px 0 0">
+        Timed out after {{ submission.challenge.time_limit_sec }}s — likely an
+        infinite loop, or an approach too slow for the input size.
+      </div>
+    {% endif %}
+
+    {% if not t.is_hidden and r and not r.passed %}
+      {# Most challenges here read nothing from standard input — only topic 10
+         onwards does. Rendering the Input column regardless left an empty
+         black panel taking a third of the width, which reads as something
+         that failed to load rather than as "there was no input". Two columns
+         when there is nothing to put in the third. #}
+      <div class="{{ 'grid-3' if t.stdin else 'grid-2' }}" style="margin-top:10px">
+        {% if t.stdin %}
+          <div>
+            <div class="io-label">Input</div>
+            <pre class="io-block">{{ t.stdin }}</pre>
+          </div>
+        {% endif %}
+        <div>
+          <div class="io-label">Expected</div>
+          <pre class="io-block">{{ t.expected_stdout }}</pre>
+        </div>
+        <div>
+          <div class="io-label">{{ "You printed" if is_owner else "They printed" }}</div>
+          <pre class="io-block">{{ r.actual_stdout }}</pre>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if r and r.stderr %}
+      <div style="margin-top:10px">
+        <div class="io-label">Error</div>
+        <pre class="io-block">{{ r.stderr }}</pre>
+      </div>
+    {% endif %}
+
+    {% if t.is_hidden and r and not r.passed %}
+      <p class="muted" style="font-size:13px;margin:10px 0 0">
+        This test is hidden, so the input and expected output aren't shown.
+      </p>
+    {% endif %}
+  </div>
+{% endfor %}
+
+<h2>Submitted code</h2>
+<pre>{{ submission.code }}</pre>
+
+{# ====================== AUTHORSHIP SIGNALS ======================
+   INSTRUCTOR ONLY. The trainee gets a disclosure, never the readout.
+
+   These are two different things and the distinction is the whole design:
+   telling someone their work is measured is honest and stays; showing them
+   the live score teaches them exactly which lever to pull. A trainee who
+   reads "80% pasted" learns to retype the same code by hand and the signal
+   goes quiet — not because anything changed, but because they were handed
+   the scoreboard.
+
+   This does NOT make the signals tamper-proof. The editor telemetry is
+   client-side JavaScript and anyone who opens devtools can forge it. What it
+   does is stop the app teaching the technique to the people who never would
+   have looked. The signals that survive a determined trainee are the
+   server-side ones — see app/authorship.py. #}
+{% set sig = submission.signals %}
+{% if sig and user.is_admin %}
+  <h2>How this was written</h2>
+  <p class="muted" style="font-size:13px;margin-top:-6px">
+    Observations, not conclusions. AI-written code can't be reliably detected,
+    and pasting isn't cheating — people paste from their own editor or a
+    previous attempt. Treat a flag as a question worth asking, and note that
+    the browser-side figures can be faked by anyone who tries.
+  </p>
+
+  {% if sig.captured %}
+    <div class="signal-grid">
+      <div class="signal {% if sig.paste_ratio >= 0.9 %}hot{% endif %}">
+        <div class="v">{{ (sig.paste_ratio * 100)|round|int }}%</div>
+        <div class="k">Pasted</div>
+      </div>
+      <div class="signal">
+        <div class="v">{{ sig.keystrokes }}</div>
+        <div class="k">Keystrokes</div>
+      </div>
+      <div class="signal">
+        <div class="v">{{ sig.final_chars }}</div>
+        <div class="k">Characters</div>
+      </div>
+      <div class="signal">
+        <div class="v">{{ sig.active_seconds }}s</div>
+        <div class="k">Editing time</div>
+      </div>
+      {% if sig.blocked_pastes %}
+        <div class="signal hot">
+          <div class="v">{{ sig.largest_blocked }}</div>
+          <div class="k">Paste blocked</div>
+        </div>
+      {% elif sig.largest_paste %}
+        <div class="signal {% if sig.largest_paste >= 120 %}hot{% endif %}">
+          <div class="v">{{ sig.largest_paste }}</div>
+          <div class="k">Largest paste</div>
+        </div>
+      {% endif %}
+      <div class="signal {% if sig.focus_flagged %}hot{% endif %}">
+        <div class="v">{{ sig.focus_losses }}</div>
+        <div class="k">Left the page</div>
+      </div>
+      {% if sig.focus_losses %}
+        <div class="signal {% if sig.longest_away_ms >= 120000 %}hot{% endif %}">
+          <div class="v">{{ sig.longest_away_seconds }}s</div>
+          <div class="k">Longest away</div>
+        </div>
+      {% endif %}
+    </div>
+    {% if sig.focus_losses %}
+      <p class="muted" style="font-size:12px;margin:8px 0 0">
+        Leaving the page covers tab switches, alt-tab and minimising — it never
+        shows where they went, and a second screen or a phone triggers none of
+        it. Read it as a pattern, not as evidence.
+      </p>
+    {% endif %}
+  {% else %}
+    <p class="muted" style="font-size:13.5px">
+      No editor data was recorded — JavaScript was off, or it was sent outside
+      the browser. Worth noting rather than reading as innocence.
+    </p>
+  {% endif %}
+
+  {# Server-side signals sit apart, because they are the ones a trainee
+     cannot touch from the browser. #}
+  {% if sig.server_seconds or sig.max_similarity >= 0.7 %}
+    <div class="signal-grid" style="margin-top:10px">
+      {% if sig.server_seconds %}
+        <div class="signal server {% if sig.server_seconds < 60 %}hot{% endif %}">
+          <div class="v">{{ sig.server_minutes }}</div>
+          <div class="k">Open → submit</div>
+        </div>
+      {% endif %}
+      {% if sig.max_similarity >= 0.7 %}
+        <div class="signal server {% if sig.max_similarity >= 0.92 %}hot{% endif %}">
+          <div class="v">{{ (sig.max_similarity * 100)|round|int }}%</div>
+          <div class="k">Peer match</div>
+        </div>
+      {% endif %}
+    </div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">
+      These two are measured on the server and can't be altered from the browser.
+    </p>
+  {% endif %}
+
+  {# The retype finding gets its own block, above the general notes. It is the
+     one signal here that survives a trainee deliberately cleaning up a pasted
+     answer, so it deserves to be read first and to be one click from the
+     comparison. #}
+  {% if sig.retyped_paste %}
+    <div class="notice notice-warn">
+      <strong>This is a hand-typed copy of an earlier attempt that was pasted.</strong>
+      The code is near-identical to
+      {% if sig.retyped_from_id %}
+        <a href="/submission/{{ sig.retyped_from_id }}">that earlier submission</a>
+      {% else %}an earlier submission{% endif %},
+      which arrived almost entirely by paste — this one was typed out.
+      Retyping something you already pasted and submitted is unusual enough to
+      ask about, though someone rewriting their own draft in place could do the
+      same.
+    </div>
+  {% endif %}
+
+  {% if sig.notes %}
+    <div class="notice notice-{{ 'warn' if sig.review_suggested else 'info' }}">
+      {% if sig.review_suggested %}<strong>Worth a look:</strong> {% endif %}{{ sig.notes }}
+    </div>
+  {% endif %}
+{% endif %}
+
+{# ====================== INSTRUCTOR NOTE ====================== #}
+{% if user.is_admin %}
+  <h2>Instructor review</h2>
+  <form method="post" action="/admin/submission/{{ submission.id }}/note" class="card">
+    <label>Summary note <span class="hint">— pinned at the top of this page for the trainee</span></label>
+    <textarea name="note" rows="3"
+      placeholder="Auto-grading says whether it works. This is where you say whether it's any good.">{{ submission.reviewer_note }}</textarea>
+    <div style="margin-top:12px"><button>Save note</button></div>
+  </form>
+{% endif %}
+
+{# ====================== COMMENTS ====================== #}
+<h2 id="comments">Discussion</h2>
+<p class="muted" style="font-size:13px;margin-top:-6px">
+  {% if user.is_admin %}
+    Talk it through with {{ submission.user.full_name.split()[0] }} here — they can reply.
+  {% else %}
+    Ask about the feedback, or explain your thinking. Your instructor can reply.
+  {% endif %}
+</p>
+
+<div class="card">
+  {% for c in top_comments %}
+    <div class="comment {% if c.author.is_admin %}from-instructor{% endif %}">
+      <div class="meta">
+        <strong>{{ c.author.full_name }}</strong>
+        {% if c.author.is_admin %}<span class="pill pill-admin">instructor</span>{% endif %}
+        · {{ c.created_at|dt }}
+      </div>
+      <div class="body">{{ c.body }}</div>
+
+      <div class="replies">
+        {% for r in replies.get(c.id, []) %}
+          <div class="comment {% if r.author.is_admin %}from-instructor{% endif %}">
+            <div class="meta">
+              <strong>{{ r.author.full_name }}</strong>
+              {% if r.author.is_admin %}<span class="pill pill-admin">instructor</span>{% endif %}
+              · {{ r.created_at|dt }}
+            </div>
+            <div class="body">{{ r.body }}</div>
+          </div>
+        {% endfor %}
+
+        <details>
+          <summary class="muted" style="font-size:12.5px;font-weight:400">Reply</summary>
+          <form method="post" action="/submission/{{ submission.id }}/comment" style="margin-top:8px">
+            <input type="hidden" name="parent_id" value="{{ c.id }}">
+            <textarea name="body" rows="2" required></textarea>
+            <div style="margin-top:8px"><button class="btn-sm">Post reply</button></div>
+          </form>
+        </details>
+      </div>
+    </div>
+  {% else %}
+    <p class="muted" style="font-size:13.5px;margin:0 0 14px">No comments yet.</p>
+  {% endfor %}
+
+  <form method="post" action="/submission/{{ submission.id }}/comment"
+        style="border-top:1px solid var(--border);padding-top:14px">
+    <label>Add a comment</label>
+    <textarea name="body" rows="3" required
+      placeholder="{% if user.is_admin %}This works, but look at what happens when the list is empty…{% else %}I wasn't sure why the second test failed…{% endif %}"></textarea>
+    <div style="margin-top:12px"><button>Post comment</button></div>
+  </form>
+</div>
+{% endblock %}

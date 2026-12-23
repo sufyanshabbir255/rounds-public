@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Rounds{% endblock %}</title>
+  <link rel="stylesheet" href="{{ static_url('static/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='38' fill='none' stroke='%232b6cb0' stroke-width='12'/><circle cx='50' cy='50' r='11' fill='%232b6cb0'/></svg>">
+</head>
+<body>
+{# The auth page carries its own branding and runs full-bleed, so it suppresses
+   this bar entirely rather than showing a chrome that has nothing in it. #}
+{% block header %}
+<header class="topbar">
+  <a class="brand" href="/dashboard"><span class="brand-mark">R</span> Rounds</a>
+  {% if user %}
+  {% set path = request.url.path %}
+  <nav>
+    {% if user.is_admin %}
+      <a href="/admin" class="{{ 'on' if path == '/admin' or path.startswith('/admin/batch') }}">Batches</a>
+      <a href="/admin/content" class="{{ 'on' if path.startswith('/admin/content') or path.startswith('/admin/challenge') }}">Content</a>
+    {% else %}
+      <a href="/dashboard" class="{{ 'on' if path == '/dashboard' or path.startswith('/challenge') }}">Challenges</a>
+      <a href="/topics" class="{{ 'on' if path.startswith('/topics') }}">Topics</a>
+      <a href="/profile" class="{{ 'on' if path.startswith('/profile') }}">Profile</a>
+      {# "Progress", not "History": the URL, the title and the heading all say
+         progress, and the page is a per-challenge table of best scores rather
+         than a chronological log of submissions. The nav was the odd one out. #}
+      <a href="/my-progress" class="{{ 'on' if path.startswith('/my-progress') }}">Progress</a>
+    {% endif %}
+  </nav>
+  <div class="user-chip">
+  {# Alerts bell. Instructor-only, and absent entirely for a trainee — a
+       trainee must never learn that leaving the page is counted, let alone see
+       the count. The badge is suppressed at zero rather than showing "0",
+       because a permanent zero is something you stop looking at. #}
+    {% if user.is_admin %}
+      {% set alerts = unseen_alerts(user) %}
+      <a class="bell {{ 'bell-on' if alerts }}" href="/admin/alerts"
+         aria-label="Alerts{{ ': ' ~ alerts ~ ' unread' if alerts else ': none unread' }}"
+         title="Assessment alerts">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0-6 6v3.6l-1.3 2.6A.8.8 0 0 0 5.4 17h13.2a.8.8 0 0 0 .7-1.2L18 12.6V9a6 6 0 0 0-6-6Z"
+                fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linejoin="round"/>
+          <path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        {% if alerts %}<span class="bell-count">{{ alerts }}</span>{% endif %}
+      </a>
+    {% endif %}
+    <span class="avatar">{{ user.full_name.split()[0][0] }}{{ user.full_name.split()[-1][0] if user.full_name.split()|length > 1 else '' }}</span>
+    <span class="who">{{ user.full_name }}</span>
+    {% if user.is_admin %}<span class="pill pill-admin">instructor</span>{% endif %}
+    <form method="post" action="/logout"><button class="linkish">Sign out</button></form>
+  </div>
+  {% endif %}
+</header>
+{% endblock %}
+
+{# Most pages are documents and use `wrap` (centred, max-width, page scroll).
+   The challenge page is a workbench and overrides this to take the full
+   viewport with independently scrolling panes. #}
+<main class="{% block main_class %}wrap{% endblock %}">
+  {% block body %}{% endblock %}
+</main>
+
+{% block footer %}
+<footer class="foot">
+  Rounds
+</footer>
+{% endblock %}
+</body>
+</html>

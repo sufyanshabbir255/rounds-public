@@ -1,0 +1,217 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #f4f5f7; color: #10131a; font-size: 15px; line-height: 1.6;
+           -webkit-font-smoothing: antialiased; }
+    a { color: #2a78d6; text-decoration: none; }
+    a:hover { color: #1f63b8; text-decoration: underline; }
+    button { font: inherit; cursor: pointer; }
+  </style>
+</helmet>
+
+<div style="min-height: 100%; background: #f4f5f7;">
+
+  <div style="display: flex; align-items: center; gap: 6px; padding: 0 22px; height: 60px;
+              background: #ffffff; border-bottom: 1px solid #dde1e8;">
+    <div style="display: flex; align-items: center; gap: 9px; margin-right: 20px;
+                font-weight: 680; font-size: 16px; letter-spacing: -0.01em;">
+      <div style="width: 24px; height: 24px; border-radius: 7px;
+                  background: linear-gradient(135deg, #2a78d6, #7c5ce0); display: grid;
+                  place-items: center; color: #ffffff; font-size: 12px; font-weight: 700;">R</div>
+      Rounds
+    </div>
+    <div style="display: flex; gap: 3px;">
+      <span style="color: #1a5299; background: #e9f1fc; font-size: 14px; font-weight: 600;
+                   padding: 7px 12px; border-radius: 8px;">Batches</span>
+      <span style="color: #4b5563; font-size: 14px; font-weight: 500;
+                   padding: 7px 12px; border-radius: 8px;">Content</span>
+    </div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px;">
+      <div style="width: 28px; height: 28px; border-radius: 50%; background: #e8ebf0;
+                  color: #4b5563; display: grid; place-items: center; font-size: 11px;
+                  font-weight: 700;">DI</div>
+      <span style="color: #4b5563; font-weight: 500;">Demo Instructor</span>
+    </div>
+  </div>
+
+  <div style="max-width: 1240px; margin: 0 auto; padding: 26px 22px 60px;">
+
+    <div style="font-size: 13px; color: #79818f; margin-bottom: 8px;">Batches ›
+      Batch 1 — Spring 2026</div>
+    <h1 style="font-size: 25px; margin: 0 0 5px; letter-spacing: -0.022em; font-weight: 660;">Batch
+      1 — Spring 2026</h1>
+    <p style="color: #4b5563; font-size: 14px; margin: 0 0 24px;">12 trainees · 8 challenges ·
+      next session Tuesday</p>
+
+    <!-- ==================== the whole point ====================
+         This direction answers ONE question above the fold — what do
+         I do about the next session — and demotes every chart behind
+         a disclosure. Everything here is a sentence with a name in it. -->
+    <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                padding: 22px 24px; margin-bottom: 16px;
+                box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+      <h2 style="font-size: 17px; margin: 0 0 3px; font-weight: 640;
+                 letter-spacing: -0.015em;">Before Tuesday's session</h2>
+      <p style="color: #79818f; font-size: 13.5px; margin: 0 0 20px;">Three things the last
+        two weeks of submissions suggest.</p>
+
+      <div style="display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #dde1e8;">
+        <div style="width: 30px; height: 30px; border-radius: 8px; background: #fdeaea;
+                    color: #c02626; display: grid; place-items: center; flex: 0 0 auto;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5L14.5 13.5H1.5L8 2.5z" stroke="currentColor" stroke-width="1.6"
+                  stroke-linejoin="round"/>
+            <path d="M8 6.5v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="flex: 1 1 auto;">
+          <div style="font-size: 15px; font-weight: 620; letter-spacing: -0.01em;">Cover
+            reading input again</div>
+          <p style="font-size: 14px; color: #4b5563; margin: 3px 0 0;">Only <strong>3 of
+            12</strong> solved <a href="#">Class Average</a> — the steepest drop in the course,
+            and 9 people have stalled on it. Every other challenge is above 50%.</p>
+        </div>
+        <button style="align-self: center; padding: 7px 14px; background: #ffffff;
+                       border: 1px solid #c8cfd9; border-radius: 8px; font-size: 13px;
+                       font-weight: 600; flex: 0 0 auto;">See attempts</button>
+      </div>
+
+      <div style="display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #dde1e8;">
+        <div style="width: 30px; height: 30px; border-radius: 8px; background: #fdf3e0;
+                    color: #8a5a00; display: grid; place-items: center; flex: 0 0 auto;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M1.8 13.5c0-2.3 1.9-3.8 4.2-3.8s4.2 1.5 4.2 3.8" stroke="currentColor"
+                  stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12.4 6.4v4M14.4 8.4h-4" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="flex: 1 1 auto;">
+          <div style="font-size: 15px; font-weight: 620; letter-spacing: -0.01em;">Four people
+            have gone quiet</div>
+          <p style="font-size: 14px; color: #4b5563; margin: 3px 0 8px;">No submission in
+            six days or more, all under a third of the way through.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <sc-for list="{{behind}}" as="b" hint-placeholder-count="4">
+              <a href="#" style="display: inline-flex; align-items: center; gap: 8px;
+                                 background: #f1f3f6; border-radius: 999px; padding: 5px 12px 5px 5px;
+                                 font-size: 13px; color: #10131a; text-decoration: none;">
+                <span style="width: 22px; height: 22px; border-radius: 50%; background: #e8ebf0;
+                             color: #4b5563; display: grid; place-items: center; font-size: 10px;
+                             font-weight: 700;">{{ b.initials }}</span>
+                {{ b.name }}
+                <span style="color: #79818f;">{{ b.detail }}</span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 16px; padding: 16px 0 0; border-top: 1px solid #dde1e8;">
+        <div style="width: 30px; height: 30px; border-radius: 8px; background: #e9f1fc;
+                    color: #1a5299; display: grid; place-items: center; flex: 0 0 auto;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 3.5h10M3 8h10M3 12.5h6" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="flex: 1 1 auto;">
+          <div style="font-size: 15px; font-weight: 620; letter-spacing: -0.01em;">Six
+            submissions waiting on a note</div>
+          <p style="font-size: 14px; color: #4b5563; margin: 3px 0 0;">All passed the tests.
+            Three arrived as a single paste within a minute of the page opening — worth
+            asking about rather than assuming.</p>
+        </div>
+        <button style="align-self: center; padding: 7px 14px; background: #2a78d6;
+                       color: #ffffff; border: none; border-radius: 8px; font-size: 13px;
+                       font-weight: 600; flex: 0 0 auto;">Review queue</button>
+      </div>
+    </div>
+
+    <!-- =============== the numbers, as one quiet strip =============== -->
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px;
+                margin-bottom: 16px;">
+      <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    padding: 15px 17px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <div style="font-size: 11.5px; color: #79818f; font-weight: 600;
+                      text-transform: uppercase; letter-spacing: .055em;
+                      margin-bottom: 5px;">{{ s.label }}</div>
+          <div style="font-size: 28px; font-weight: 680; letter-spacing: -0.03em;
+                      line-height: 1.1;">{{ s.value }}<span style="font-size: 15px;
+            font-weight: 550; color: #79818f; letter-spacing: 0;">{{ s.suffix }}</span></div>
+          <div style="font-size: 12.5px; color: #4b5563; margin-top: 5px;">{{ s.note }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- ===== everything else, collapsed until it's actually wanted ===== -->
+    <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+      <sc-for list="{{sections}}" as="sec" hint-placeholder-count="3">
+        <div style="{{ sec.rowStyle }}">
+          <div style="display: flex; align-items: center; gap: 11px;">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"
+                 style="color: #79818f;">
+              <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span style="font-size: 15px; font-weight: 620; letter-spacing: -0.01em;">{{ sec.title }}</span>
+            <span style="font-size: 13px; color: #79818f;">{{ sec.note }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <p style="font-size: 12.5px; color: #79818f; margin: 14px 0 0; max-width: 640px;">The
+      charts and the results grid still exist — they sit one click down, because on most days
+      the three prompts above are the whole answer.</p>
+
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const rowBase = 'display:flex;align-items:center;justify-content:space-between;' +
+      'padding:15px 20px;';
+    const sections = [
+      { title: 'Cohort charts', note: 'progress, activity, score spread, attempts' },
+      { title: 'Results grid', note: '12 trainees × 8 challenges' },
+      { title: 'Manage', note: 'add trainees, assign challenges, archive' },
+    ].map((s, i, arr) => ({
+      ...s,
+      rowStyle: rowBase + (i < arr.length - 1 ? 'border-bottom:1px solid #dde1e8;' : ''),
+    }));
+
+    return {
+      behind: [
+        { name: 'Danish Butt', initials: 'DB', detail: '1/8 · 9d' },
+        { name: 'Iqra Nawaz', initials: 'IN', detail: '2/8 · 8d' },
+        { name: 'Faisal Raza', initials: 'FR', detail: '2/8 · 6d' },
+        { name: 'Noor Fatima', initials: 'NF', detail: '3/8 · 5d' },
+      ],
+      stats: [
+        { label: 'Solved', value: '60', suffix: '/96', note: '62% of the cohort total' },
+        { label: 'Attempts', value: '117', suffix: '', note: '65 accepted, 52 failed' },
+        { label: 'Active this week', value: '8', suffix: '/12', note: '4 have gone quiet' },
+        { label: 'Median tries', value: '2', suffix: '', note: 'to a passing solution' },
+      ],
+      sections,
+    };
+  }
+}
+</script>
+</body>
+</html>

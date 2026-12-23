@@ -1,0 +1,116 @@
+{# Shown instead of the cockpit until a batch has both people and work.
+
+   A dashboard with nothing in it is worse than useless — empty charts read as
+   broken, and a "0% solved" bar reads as failure rather than "not started".
+   So a batch that isn't ready shows what to do next instead, with each step
+   marked done as it is completed. #}
+
+<div class="setup">
+  <div class="setup-intro">
+    <h2 style="font-size:19px;text-transform:none;letter-spacing:-.015em;color:var(--text);margin:0 0 5px">
+      Set up {{ batch.name }}
+    </h2>
+    <p class="muted" style="font-size:14px;margin:0">
+      Two steps. Once both are done, this page becomes the batch dashboard —
+      progress, who's struggling, and every submission.
+    </p>
+  </div>
+
+  {# ---------------------------- step 1 ---------------------------- #}
+  <div class="step {{ 'done' if trainees else '' }}">
+    <div class="step-mark">
+      {% if trainees %}
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      {% else %}1{% endif %}
+    </div>
+    <div class="step-body">
+      <h3>Add the trainees</h3>
+      {% if trainees %}
+        <p class="muted" style="font-size:13.5px;margin:0 0 10px">
+          {{ trainees|length }} added.
+          {% if not challenges %}Their accounts are ready — they just have nothing to do yet.{% endif %}
+        </p>
+        <div class="row" style="gap:6px">
+          {% for r in roster[:8] %}
+            <span class="chip">{{ r.user.full_name }}</span>
+          {% endfor %}
+          {% if roster|length > 8 %}
+            <span class="muted" style="font-size:12.5px">+{{ roster|length - 8 }} more</span>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="muted" style="font-size:13.5px;margin:0 0 12px">
+          Paste one per line. Each gets an account and a temporary password,
+          shown once on the next screen for you to hand out.
+        </p>
+        <form method="post" action="/admin/batch/{{ batch.slug }}/trainees">
+          <textarea name="names" rows="4" spellcheck="false" style="max-width:520px"
+placeholder="Ali Khan, ali@example.com
+Sara Ahmed, sara@example.com"></textarea>
+          <div style="margin-top:12px"><button>Add trainees</button></div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ---------------------------- step 2 ---------------------------- #}
+  <div class="step {{ 'done' if challenges else '' }}">
+    <div class="step-mark">
+      {% if challenges %}
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      {% else %}2{% endif %}
+    </div>
+    <div class="step-body">
+      <h3>Assign some challenges</h3>
+      {% if challenges %}
+        <p class="muted" style="font-size:13.5px;margin:0 0 10px">
+          {{ challenges|length }} assigned.
+        </p>
+        <div class="row" style="gap:6px">
+          {% for c in challenges %}
+            <span class="chip">{{ "%02d"|format(c.topic.number) }} · {{ c.title }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted" style="font-size:13.5px;margin:0 0 12px">
+          A batch only sees what you assign it — that's what stops one three
+          topics in from opening a challenge you haven't taught yet. Assign them
+          one at a time, after each session.
+        </p>
+        {% if setup_choices %}
+          <form method="post" action="/admin/batch/{{ batch.slug }}/assign">
+            <select name="challenge_id" style="max-width:420px">
+              {% for c in setup_choices %}
+                <option value="{{ c.id }}">{{ "%02d"|format(c.topic.number) }} — {{ c.title }}</option>
+              {% endfor %}
+            </select>
+            <div style="margin-top:12px"><button>Assign challenge</button></div>
+          </form>
+        {% else %}
+          <p class="muted" style="font-size:13.5px;margin:0">
+            No challenges exist yet — <a href="/admin/content">create one first</a>.
+          </p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  {# ------------------------- what happens next ------------------------- #}
+  <div class="step step-next">
+    <div class="step-mark">3</div>
+    <div class="step-body">
+      <h3>Point them at the site</h3>
+      <p class="muted" style="font-size:13.5px;margin:0">
+        They sign in with their email and the temporary password you hand out,
+        then choose their own. Everything they submit lands here — including the
+        attempts that failed, which is usually where you can see how they got there.
+      </p>
+    </div>
+  </div>
+</div>

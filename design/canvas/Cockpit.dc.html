@@ -1,0 +1,239 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #f4f5f7; color: #10131a; font-size: 15px; line-height: 1.6;
+           -webkit-font-smoothing: antialiased; }
+    a { color: #2a78d6; text-decoration: none; }
+    a:hover { color: #1f63b8; text-decoration: underline; }
+    button { font: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid #dde1e8; }
+    thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .055em;
+               color: #79818f; font-weight: 640; background: #f1f3f6; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="min-height: 100%; background: #f4f5f7;">
+
+  <div style="display: flex; align-items: center; gap: 6px; padding: 0 22px; height: 60px;
+              background: #ffffff; border-bottom: 1px solid #dde1e8;">
+    <div style="display: flex; align-items: center; gap: 9px; margin-right: 20px;
+                font-weight: 680; font-size: 16px; letter-spacing: -0.01em;">
+      <div style="width: 24px; height: 24px; border-radius: 7px;
+                  background: linear-gradient(135deg, #2a78d6, #7c5ce0); display: grid;
+                  place-items: center; color: #ffffff; font-size: 12px; font-weight: 700;">R</div>
+      Rounds
+    </div>
+    <div style="display: flex; gap: 3px;">
+      <span style="color: #1a5299; background: #e9f1fc; font-size: 14px; font-weight: 600;
+                   padding: 7px 12px; border-radius: 8px;">Batches</span>
+      <span style="color: #4b5563; font-size: 14px; font-weight: 500;
+                   padding: 7px 12px; border-radius: 8px;">Content</span>
+    </div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px;">
+      <div style="width: 28px; height: 28px; border-radius: 50%; background: #e8ebf0;
+                  color: #4b5563; display: grid; place-items: center; font-size: 11px;
+                  font-weight: 700;">DI</div>
+      <span style="color: #4b5563; font-weight: 500;">Demo Instructor</span>
+    </div>
+  </div>
+
+  <div style="padding: 20px 22px 0;">
+    <div style="font-size: 13px; color: #79818f; margin-bottom: 8px;">Batches ›
+      Batch 1 — Spring 2026</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;
+                margin-bottom: 18px;">
+      <div>
+        <h1 style="font-size: 25px; margin: 0 0 5px; letter-spacing: -0.022em;
+                   font-weight: 660;">Batch 1 — Spring 2026</h1>
+        <p style="color: #4b5563; font-size: 14px; margin: 0;">12 trainees · 8 challenges ·
+          60 of 96 solved</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== master / detail ====================
+       Built around the fact that the instructor's real unit of work is
+       a PERSON. The roster never leaves the screen; the right pane is
+       whatever they clicked. Nothing scrolls off to get back to it. -->
+  <div style="display: grid; grid-template-columns: 296px 1fr; gap: 16px;
+              padding: 0 22px 24px; align-items: start;">
+
+    <!-- ---------------------- left: roster ---------------------- -->
+    <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+      <div style="padding: 13px 16px; border-bottom: 1px solid #dde1e8;
+                  display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 11.5px; font-weight: 640; text-transform: uppercase;
+                     letter-spacing: .055em; color: #79818f;">Trainees</span>
+        <span style="font-size: 11.5px; color: #79818f;">by progress</span>
+      </div>
+      <sc-for list="{{roster}}" as="r" hint-placeholder-count="12">
+        <div style="{{ r.rowStyle }}">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="{{ r.avatarStyle }}">{{ r.initials }}</span>
+            <span style="flex: 1 1 auto; min-width: 0; font-size: 13.5px;
+                         font-weight: 550;">{{ r.name }}</span>
+            <span style="font-size: 12.5px; color: #79818f;
+                         font-variant-numeric: tabular-nums;">{{ r.solved }}/8</span>
+          </div>
+          <div style="height: 5px; background: #eceff4; border-radius: 999px; margin-top: 8px;
+                      overflow: hidden;">
+            <div style="{{ r.bar }}"></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- ---------------------- right: detail ---------------------- -->
+    <div>
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                  padding: 20px 22px; margin-bottom: 14px;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+          <span style="width: 46px; height: 46px; border-radius: 50%; background: #fdf3e0;
+                       color: #8a5a00; display: grid; place-items: center; font-size: 15px;
+                       font-weight: 700; flex: 0 0 auto;">HI</span>
+          <div style="flex: 1 1 auto;">
+            <h2 style="font-size: 19px; margin: 0 0 2px; font-weight: 640;
+                       letter-spacing: -0.015em;">Hamza Iqbal</h2>
+            <p style="color: #79818f; font-size: 13px; margin: 0;">hamza@example.com ·
+              6 of 8 solved · 13 attempts · last submitted 2 days ago</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex: 0 0 auto;">
+            <button style="padding: 7px 14px; background: #ffffff; border: 1px solid #c8cfd9;
+                           border-radius: 8px; font-size: 13px; font-weight: 600;">Reset password</button>
+            <button style="padding: 7px 14px; background: #2a78d6; color: #ffffff; border: none;
+                           border-radius: 8px; font-size: 13px; font-weight: 600;">Leave a note</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+                    margin-top: 18px;">
+          <sc-for list="{{miniStats}}" as="m" hint-placeholder-count="4">
+            <div style="background: #f1f3f6; border-radius: 8px; padding: 11px 13px;">
+              <div style="font-size: 19px; font-weight: 660; letter-spacing: -0.02em;
+                          font-variant-numeric: tabular-nums;">{{ m.value }}</div>
+              <div style="font-size: 10.5px; color: #79818f; font-weight: 620;
+                          text-transform: uppercase; letter-spacing: .05em;
+                          margin-top: 3px;">{{ m.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                  overflow: hidden;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 34px;">#</th>
+              <th>Challenge</th>
+              <th>Status</th>
+              <th class="num">Tries</th>
+              <th class="num">Score</th>
+              <th class="num">When</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{work}}" as="w" hint-placeholder-count="8">
+              <tr>
+                <td style="color: #79818f; font-size: 12px;">{{ w.no }}</td>
+                <td><a href="#" style="font-weight: 550;">{{ w.title }}</a></td>
+                <td><span style="{{ w.pillStyle }}">{{ w.status }}</span></td>
+                <td class="num">{{ w.tries }}</td>
+                <td class="num" style="font-weight: 620;">{{ w.score }}</td>
+                <td class="num" style="color: #79818f; font-size: 13px;">{{ w.when }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="font-size: 12.5px; color: #79818f; margin: 14px 0 0;">Selecting nobody shows
+        the cohort overview here instead — the same charts, in the same pane.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const statusFor = (p) => (p >= 80 ? '#0ca30c' : p >= 40 ? '#fab219' : '#d03b3b');
+
+    const people = [
+      ['Ayesha Malik', 8], ['Bilal Hussain', 8], ['Sara Ahmed', 8], ['Ali Khan', 7],
+      ['Zara Sheikh', 7], ['Hamza Iqbal', 6], ['Maryam Javed', 4], ['Usman Tariq', 4],
+      ['Noor Fatima', 3], ['Faisal Raza', 2], ['Iqra Nawaz', 2], ['Danish Butt', 1],
+    ];
+    const selected = 'Hamza Iqbal';
+
+    const roster = people.map(([name, solved]) => {
+      const pct = Math.round((solved / 8) * 100);
+      const isSel = name === selected;
+      const initials = name.split(' ').map((w) => w[0]).join('');
+      return {
+        name, solved, initials,
+        rowStyle: 'padding:11px 16px;border-bottom:1px solid #dde1e8;cursor:pointer;' +
+          (isSel ? 'background:#e9f1fc;box-shadow:inset 3px 0 0 #2a78d6;' : ''),
+        avatarStyle: 'width:26px;height:26px;border-radius:50%;display:grid;' +
+          'place-items:center;font-size:10px;font-weight:700;flex:0 0 auto;' +
+          (isSel ? 'background:#2a78d6;color:#ffffff;' : 'background:#e8ebf0;color:#4b5563;'),
+        bar: 'height:5px;border-radius:999px;width:' + pct + '%;background:' +
+          statusFor(pct) + ';',
+      };
+    });
+
+    // Status colours are reserved and always carry a text label — the pill
+    // says "Accepted", the colour only reinforces it.
+    const pill = (kind) => {
+      const map = {
+        pass: 'background:#e4f5e9;color:#0a7d29;',
+        fail: 'background:#fdeaea;color:#c02626;',
+        none: 'background:#e8ebf0;color:#79818f;',
+      };
+      return 'display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;' +
+        'font-weight:620;white-space:nowrap;' + map[kind];
+    };
+
+    const work = [
+      ['01', 'Grocery Bill Receipt', 'Accepted', 'pass', 1, '100%', '18 Aug'],
+      ['02', 'Order Eligibility Flags', 'Accepted', 'pass', 2, '100%', '19 Aug'],
+      ['03', 'Class Roster Cleanup', 'Accepted', 'pass', 1, '100%', '20 Aug'],
+      ['05', 'Grade & Fee Classifier', 'Runtime error', 'fail', 3, '0%', '22 Aug'],
+      ['06', 'Manual Statistics', 'Accepted', 'pass', 2, '100%', '23 Aug'],
+      ['07', 'Small Utility Library', 'Accepted', 'pass', 1, '100%', '24 Aug'],
+      ['09', 'Two Sum, the Right Way', 'Accepted', 'pass', 3, '100%', '25 Aug'],
+      ['10', 'Class Average', 'Not attempted', 'none', '—', '—', '—'],
+    ].map(([no, title, status, kind, tries, score, when]) => ({
+      no, title, status, tries, score, when, pillStyle: pill(kind),
+    }));
+
+    return {
+      roster,
+      miniStats: [
+        { value: '6/8', label: 'Solved' },
+        { value: '13', label: 'Attempts' },
+        { value: '2.2', label: 'Avg tries' },
+        { value: '2d', label: 'Last seen' },
+      ],
+      work,
+    };
+  }
+}
+</script>
+</body>
+</html>

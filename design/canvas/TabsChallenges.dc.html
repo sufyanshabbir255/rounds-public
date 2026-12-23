@@ -1,0 +1,173 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #f4f5f7; color: #10131a; font-size: 15px; line-height: 1.6;
+           -webkit-font-smoothing: antialiased; }
+    a { color: #2a78d6; text-decoration: none; }
+    a:hover { color: #1f63b8; text-decoration: underline; }
+    button { font: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid #dde1e8; }
+    thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .055em;
+               color: #79818f; font-weight: 640; background: #f1f3f6; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="background: #f4f5f7; padding: 24px 22px 30px;">
+  <div style="max-width: 1240px; margin: 0 auto;">
+
+    <div style="font-size: 11.5px; font-weight: 640; text-transform: uppercase;
+                letter-spacing: .07em; color: #79818f; margin-bottom: 14px;">Tabs direction —
+      Challenges tab</div>
+
+    <div style="display: flex; gap: 2px; border-bottom: 1px solid #dde1e8; margin-bottom: 20px;">
+      <span style="padding: 10px 16px; font-size: 14px; color: #4b5563; font-weight: 500;">Overview</span>
+      <span style="padding: 10px 16px; font-size: 14px; color: #4b5563; font-weight: 500;
+                   display: flex; align-items: center; gap: 7px;">Trainees<span
+        style="background: #f1f3f6; color: #79818f; border-radius: 999px; padding: 1px 7px;
+        font-size: 11.5px; font-weight: 620;">12</span></span>
+      <span style="padding: 10px 16px; font-size: 14px; color: #1a5299; font-weight: 620;
+                   border-bottom: 2px solid #2a78d6; margin-bottom: -1px; display: flex;
+                   align-items: center; gap: 7px;">Challenges<span style="background: #e9f1fc;
+        color: #1a5299; border-radius: 999px; padding: 1px 7px; font-size: 11.5px;
+        font-weight: 620;">8</span></span>
+      <span style="padding: 10px 16px; font-size: 14px; color: #4b5563; font-weight: 500;">Manage</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start;
+                margin-bottom: 16px;">
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                  padding: 18px 20px;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <h3 style="font-size: 15px; margin: 0 0 14px; font-weight: 620;
+                   letter-spacing: -0.01em;">Score spread</h3>
+        <div style="display: flex; align-items: flex-end; gap: 8px; height: 132px;">
+          <sc-for list="{{spread}}" as="s" hint-placeholder-count="5">
+            <div style="flex: 1 1 0; display: flex; flex-direction: column; height: 100%;">
+              <div style="font-size: 12px; font-weight: 640; text-align: center; height: 17px;
+                          font-variant-numeric: tabular-nums;">{{ s.value }}</div>
+              <div style="flex: 1 1 auto; display: flex; align-items: flex-end;
+                          border-bottom: 1px solid #c8cfd9;">
+                <div style="{{ s.bar }}"></div>
+              </div>
+              <div style="font-size: 11.5px; color: #79818f; text-align: center;
+                          padding-top: 7px;">{{ s.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                  padding: 18px 20px;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;
+                    margin-bottom: 14px;">
+          <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                     letter-spacing: -0.01em;">Attempts before solving</h3>
+          <span style="font-size: 12.5px; color: #79818f;">Solved only</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 8px; height: 132px;">
+          <sc-for list="{{attemptBuckets}}" as="s" hint-placeholder-count="5">
+            <div style="flex: 1 1 0; display: flex; flex-direction: column; height: 100%;">
+              <div style="font-size: 12px; font-weight: 640; text-align: center; height: 17px;
+                          font-variant-numeric: tabular-nums;">{{ s.value }}</div>
+              <div style="flex: 1 1 auto; display: flex; align-items: flex-end;
+                          border-bottom: 1px solid #c8cfd9;">
+                <div style="{{ s.bar }}"></div>
+              </div>
+              <div style="font-size: 11.5px; color: #79818f; text-align: center;
+                          padding-top: 7px;">{{ s.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 34px;">#</th>
+            <th>Challenge</th>
+            <th>Topic</th>
+            <th style="min-width: 140px;">Solved by</th>
+            <th class="num">Median tries</th>
+            <th style="width: 1%;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="c" hint-placeholder-count="8">
+            <tr>
+              <td style="color: #79818f; font-size: 12px;">{{ c.no }}</td>
+              <td><a href="#" style="font-weight: 620;">{{ c.title }}</a></td>
+              <td style="color: #79818f;">{{ c.topic }}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 9px;">
+                  <div style="flex: 1 1 auto; height: 7px; background: #eceff4;
+                              border-radius: 999px; overflow: hidden;">
+                    <div style="{{ c.bar }}"></div>
+                  </div>
+                  <span style="font-size: 12.5px; color: #4b5563;
+                               font-variant-numeric: tabular-nums;">{{ c.solved }}</span>
+                </div>
+              </td>
+              <td class="num">{{ c.tries }}</td>
+              <td><button style="background: none; border: none; color: #2a78d6;
+                                 font-size: 12.5px; font-weight: 500; padding: 0;">Remove</button></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const statusFor = (p) => (p >= 80 ? '#0ca30c' : p >= 40 ? '#fab219' : '#d03b3b');
+    const col = (v, top, colour) => 'width:100%;border-radius:3px 3px 0 0;height:' +
+      Math.max((v / top) * 100, 1.2) + '%;background:' + colour + ';';
+
+    const spread = [['0', 13, '#d03b3b'], ['1-49', 0, '#d03b3b'], ['50-79', 0, '#fab219'],
+      ['80-99', 0, '#fab219'], ['100', 60, '#0ca30c']]
+      .map(([label, value, c]) => ({ label, value: value || '', bar: col(value, 60, c) }));
+
+    const attemptBuckets = [['1', 32, '#0ca30c'], ['2', 21, '#0ca30c'], ['3', 7, '#fab219'],
+      ['4', 0, '#fab219'], ['5+', 0, '#d03b3b']]
+      .map(([label, value, c]) => ({ label, value: value || '', bar: col(value, 32, c) }));
+
+    const rows = [
+      ['10', 'Class Average', 'Input & Output', 25, '3/12', '3'],
+      ['09', 'Two Sum, the Right Way', 'Nested Loops', 50, '6/12', '3'],
+      ['05', 'Grade & Fee Classifier', 'Conditionals', 58, '7/12', '2'],
+      ['07', 'Small Utility Library', 'Functions', 58, '7/12', '2'],
+      ['03', 'Class Roster Cleanup', 'Lists', 67, '8/12', '2'],
+      ['06', 'Manual Statistics', 'Loops', 67, '8/12', '2'],
+      ['02', 'Order Eligibility Flags', 'Operators', 83, '10/12', '1'],
+      ['01', 'Grocery Bill Receipt', 'Variables & Data Types', 92, '11/12', '1'],
+    ].map(([no, title, topic, pct, solved, tries]) => ({
+      no, title, topic, solved, tries,
+      bar: 'height:7px;border-radius:999px;width:' + pct + '%;background:' + statusFor(pct) + ';',
+    }));
+
+    return { spread, attemptBuckets, rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if challenge else 'New' }} challenge{% endblock %}
+{% block body %}
+<div class="breadcrumb"><a href="/admin/content">Content</a> › {{ 'Edit' if challenge else 'New' }} challenge</div>
+<h1>{{ 'Edit challenge' if challenge else 'New challenge' }}</h1>
+
+<form method="post" action="/admin/challenge/save">
+  {% if challenge %}<input type="hidden" name="challenge_id" value="{{ challenge.id }}">{% endif %}
+
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <label>Topic</label>
+        <select name="topic_id">
+          {% for t in topics %}
+            <option value="{{ t.id }}" {% if selected_topic == t.id %}selected{% endif %}>
+              {{ "%02d"|format(t.number) }} — {{ t.title }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Difficulty</label>
+        <select name="difficulty">
+          {% for d in ['easy', 'medium', 'hard'] %}
+            <option value="{{ d }}" {% if challenge and challenge.difficulty.value == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <label>Title</label>
+    <input type="text" name="title" required value="{{ challenge.title if challenge else '' }}"
+           placeholder="Class Average — Reading Real Input">
+
+    <label>Problem statement <span class="hint">— markdown</span></label>
+    <textarea name="statement_md" rows="16" class="mono">{{ challenge.statement_md if challenge else '' }}</textarea>
+
+    <label style="margin-top:18px">Pasting</label>
+    <label style="font-weight:400;margin:0;display:flex;gap:9px;align-items:flex-start">
+      <input type="checkbox" name="allow_paste" value="1" style="width:auto;margin-top:3px"
+             {% if challenge and challenge.allow_paste %}checked{% endif %}>
+      <span style="font-size:13.5px;color:var(--text-2)">
+        Allow pasting into the editor. <strong style="color:var(--text)">Off by
+        default</strong> — blocked pastes are recorded with their size either way,
+        so you still see that someone tried. Turn this on only where pasting is
+        the point, such as "take last week's solution and improve it".
+      </span>
+    </label>
+
+    <label style="margin-top:18px">Assessment mode</label>
+    <label style="font-weight:400;margin:0;display:flex;gap:9px;align-items:flex-start">
+      <input type="checkbox" name="assessment_mode" value="1" style="width:auto;margin-top:3px"
+             {% if challenge and challenge.assessment_mode %}checked{% endif %}>
+      <span style="font-size:13.5px;color:var(--text-2)">
+        Treat this as an invigilated test. The trainee is told up front, leaving
+        the page shows them a running count, and exceeding the limit marks the
+        submission for review — it never blocks them or discards work.
+        <strong style="color:var(--text)">Leave this off for homework:</strong>
+        someone alt-tabbing to read the lesson file is doing the right thing,
+        and this can't tell that apart from anything else.
+      </span>
+    </label>
+
+    <div class="grid-2" style="margin-top:16px">
+      <div>
+        <label>Time limit (seconds, per test)</label>
+        <input type="number" name="time_limit_sec" step="0.5" min="1"
+               value="{{ challenge.time_limit_sec if challenge else 5 }}">
+      </div>
+      <div>
+        <label>Memory limit (MB, per test)</label>
+        <input type="number" name="memory_limit_mb" min="32"
+               value="{{ challenge.memory_limit_mb if challenge else 256 }}">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Starter code <span class="hint">— prefilled into the editor</span></label>
+    <textarea name="starter_code" rows="5" class="editor" spellcheck="false">{{ challenge.starter_code if challenge else '' }}</textarea>
+
+    <label>Reference solution <span class="hint">— the answer key. Never shown to trainees.</span></label>
+    <textarea name="reference_solution" rows="10" class="editor" spellcheck="false">{{ challenge.reference_solution if challenge else '' }}</textarea>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">
+      Worth filling in even though nobody sees it — the tests page can run it
+      against your own test cases to prove the expected outputs are right before
+      you assign the challenge to anyone.
+    </p>
+  </div>
+
+  <button>{{ 'Save changes' if challenge else 'Create challenge' }}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,93 @@
+# Everything the cluster needs before Rounds can grade with SANDBOX_BACKEND=kubernetes.
+#
+# Applied ONCE, by hand, by someone with cluster-admin:
+#     kubectl apply -f deploy/portal/grading/grading.yaml
+#
+# Then deploy/attack_sandbox.py must pass FROM INSIDE THE CLUSTER before grading is
+# switched on — see README.md next to this file. Every object here is part of the
+# containment; none is optional.
+
+# --- 1. A namespace that holds nothing but grading pods ----------------------------
+# "restricted" pod security makes the API server itself reject any pod here that runs
+# as root, can escalate privileges, keeps capabilities, or skips seccomp — even if a
+# future change to Rounds' pod spec forgets one of them.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rounds-grading
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+# --- 2. No network, in or out ------------------------------------------------------
+# Selects every pod in the namespace and allows nothing. Rounds checks at startup that
+# this exists and denies everything. It only WORKS if the cluster's CNI enforces
+# NetworkPolicy; the attack suite's "no network" case is what proves that.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all
+  namespace: rounds-grading
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# --- 3. A ceiling on what grading can take from the cluster -------------------------
+# One pod per submission being graded. Past this, new submissions wait, then come back
+# as "grader error, not scored" rather than starving the portal's own workloads.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: grading-ceiling
+  namespace: rounds-grading
+spec:
+  hard:
+    pods: "20"
+    limits.cpu: "20"
+    limits.memory: 10Gi
+    limits.ephemeral-storage: 2Gi
+---
+# --- 4. Rounds' identity, and the only things it may do ------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rounds
+  namespace: itc-training
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rounds-grader
+  namespace: rounds-grading
+rules:
+  # Start and clean up one Job per submission.
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [create, get, delete]
+  # Find the Job's pod, watch it finish, read its output.
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list, get]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+  # Read-only: lets Rounds refuse to start if the deny-all policy is missing.
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rounds-grader
+  namespace: rounds-grading
+subjects:
+  - kind: ServiceAccount
+    name: rounds
+    namespace: itc-training
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: rounds-grader

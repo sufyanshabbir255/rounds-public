@@ -1,0 +1,2111 @@
+/* ===========================================================================
+   Rounds — stylesheet
+   Light and dark are both first-class. Dark follows the OS setting.
+
+   Chart colours live in the --c-* block and are the ONLY place chart hex
+   appears. They were validated with the data-viz validator against this app's
+   actual surfaces (#ffffff / #1b1f26), not chosen by eye. See app/charts.py
+   before changing any of them.
+   =========================================================================== */
+
+:root {
+  /* --- surfaces & ink ---------------------------------------------------- */
+  /* Light mode lives or dies on separation. Measured against the white card
+     surface, the old values were: border 1.31:1 and page background 1.09:1 —
+     a card essentially floating on a sheet the same colour as itself, outlined
+     in something you had to look for. Dark mode never had this problem, which
+     is why it went unnoticed: there, a #1b1f26 panel on a #0e1116 page
+     separates on its own.
+     Now: border 1.48:1, page 1.14:1, and a shadow with enough alpha to lift
+     the card rather than merely hint at it. */
+  --bg: #eef0f5;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --surface-3: #e5e9f0;
+  --border: #ced5e0;
+  --border-strong: #b4bfd0;
+  --text: #10131a;
+  --text-2: #4b5563;
+  --text-dim: #79818f;
+
+  /* Indigo rather than the old plain blue. #2a78d6 is the default every admin
+     panel reaches for; this sits deeper and slightly violet, which reads as
+     considered. 7.9:1 on white, so it stays legible as text and not just as
+     fill. */
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
+  --accent-soft: #eef0fe;
+  --accent-ink: #312e9e;
+  /* ONE signature gradient, used sparingly — the brand panel and a couple of
+     deliberate moments. Everywhere else stays flat, or the whole thing turns
+     into a casino. */
+  --brand-grad: linear-gradient(135deg, #4338ca 0%, #6d28d9 52%, #9333ea 100%);
+  --brand-grad-soft: linear-gradient(135deg, #eef0fe 0%, #f6eeff 100%);
+
+  /* The code editor is dark in both themes — code is read on dark, and the
+     syntax palette is tuned for it. In DARK mode it can run edge to edge
+     because it sits on a dark surface anyway. In light mode that same
+     treatment is a black rectangle with hard edges cut into a white column,
+     which reads as a hole rather than a panel. So in light mode it is inset
+     and framed; in dark the inset collapses to nothing. */
+  --ed-inset: 9px;
+  --ed-radius: 9px;
+  --ed-frame: #272f3d;
+
+  /* --- status (reserved — never reused as a series colour) ---------------- */
+  --pass: #0a7d29;
+  --pass-soft: #e4f5e9;
+  --fail: #c02626;
+  --fail-soft: #fdeaea;
+  --warn: #8a5a00;
+  --warn-soft: #fdf3e0;
+
+  /* --- motion ------------------------------------------------------------
+     One curve for the whole app. It decelerates hard and never overshoots,
+     which is what you want for something a person is waiting on: it looks
+     like it arrives early. Durations are short enough that nobody waits for
+     the UI and long enough that nothing blinks. Not themed — motion does not
+     change between light and dark. */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  /* A second curve, for things that TRAVEL rather than just change state.
+     --ease-out front-loads hard — about 80% of the distance goes by in the
+     first third — which is right for a bar filling itself in on arrival and
+     wrong for a pane sliding shut: it reads as a snap with a slow tail rather
+     than as movement. This one eases in and out, so the speed is even enough
+     to follow. */
+  --ease-move: cubic-bezier(.4, 0, .2, 1);
+  /* Overshoots its target by about 11% and settles back. Use it for something
+     taking up space it is entitled to — a pane sliding home, the editor
+     claiming the room a folded pane just gave up. Never for a fade or a
+     colour, where there is nothing past the target to travel into. */
+  --ease-bounce: cubic-bezier(.34, 1.42, .64, 1);
+  --dur-fold: 420ms;      /* a pane folding away or coming back */
+  --dur-strip: 360ms;     /* a notice arriving or leaving */
+  --dur-quick: 180ms;     /* hover, focus, small state flips */
+
+  /* --- chart tokens ------------------------------------------------------ */
+  --c-surface: #ffffff;
+  --c-good: #0ca30c;
+  --c-warn: #fab219;
+  --c-crit: #d03b3b;
+  --c-empty: #dde1e8;
+  --c-s1: #2a78d6;
+  --c-s2: #eb6834;
+  --c-s3: #1baf7a;
+  --c-track: #eceff4;
+  --c-axis: #c8cfd9;
+  /* Ordinal blue ramp. Light mode starts no lighter than step 250 — an
+     ordinal cell must stay legible against the surface, unlike a continuous
+     sequential ramp which may fade to nothing. */
+  --c-h1: #eceff4;
+  --c-h2: #b7d3f6;
+  --c-h3: #86b6ef;
+  --c-h4: #3987e5;
+  --c-h5: #1c5cab;
+  --c-h-ink: #10131a;
+  --c-h4-ink: #ffffff;
+  --c-h5-ink: #ffffff;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(16, 19, 26, .08), 0 2px 8px rgba(16, 19, 26, .07);
+  --shadow-lift: 0 2px 6px rgba(16, 19, 26, .11), 0 10px 28px rgba(16, 19, 26, .10);
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116;
+    --surface: #1b1f26;
+    --surface-2: #232830;
+    --surface-3: #2c323c;
+    --border: #2e3541;
+    --border-strong: #3d4553;
+    --text: #eaecef;
+    --text-2: #b3bac5;
+    --text-dim: #8b94a1;
+
+    --accent: #a5b4fc;
+    --accent-hover: #c7d2fe;
+    --accent-soft: #1e1b4b;
+    --accent-ink: #c7d2fe;
+    --brand-grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #a855f7 100%);
+    --brand-grad-soft: linear-gradient(135deg, #1e1b4b 0%, #2a1b45 100%);
+    --ed-inset: 0px;
+    --ed-radius: 0px;
+    --ed-frame: transparent;
+
+    --pass: #5ec98a;
+    --pass-soft: #14301f;
+    --fail: #f08b8b;
+    --fail-soft: #331a1a;
+    --warn: #e0b062;
+    --warn-soft: #302512;
+
+    --c-surface: #1b1f26;
+    --c-good: #0ca30c;
+    --c-warn: #fab219;
+    --c-crit: #d03b3b;
+    --c-empty: #2e3541;
+    --c-s1: #3987e5;
+    --c-s2: #d95926;
+    --c-s3: #199e70;
+    --c-track: #262c35;
+    --c-axis: #3d4553;
+    /* Dark ordinal ramp stops at step 600 — same floor, mirrored. */
+    --c-h1: #262c35;
+    --c-h2: #184f95;
+    --c-h3: #256abf;
+    --c-h4: #3987e5;
+    --c-h5: #86b6ef;
+    --c-h-ink: #eaecef;
+    --c-h4-ink: #0b1219;
+    --c-h5-ink: #0b1219;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 2px 8px rgba(0, 0, 0, .22);
+    --shadow-lift: 0 2px 6px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .3);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+/* ===========================================================================
+   Shell
+   =========================================================================== */
+
+.topbar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 22px; height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.brand {
+  font-weight: 680; font-size: 16px; color: var(--text);
+  display: flex; align-items: center; gap: 9px; margin-right: 20px;
+  letter-spacing: -.01em;
+}
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 24px; height: 24px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent), #7c5ce0);
+  display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700;
+  flex: 0 0 auto;
+}
+.topbar nav { display: flex; gap: 3px; }
+.topbar nav a {
+  color: var(--text-2); font-size: 14px; font-weight: 500;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+}
+.topbar nav a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+.topbar nav a.on { color: var(--accent-ink); background: var(--accent-soft); font-weight: 600; }
+
+.user-chip { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.user-chip .who { color: var(--text-2); font-weight: 500; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface-3); color: var(--text-2);
+  display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 26px 22px 72px; }
+.foot { text-align: center; color: var(--text-dim); font-size: 12px; padding: 20px; }
+
+/* ===========================================================================
+   Typography
+   =========================================================================== */
+
+h1 { font-size: 28px; margin: 0 0 5px; letter-spacing: -.028em; font-weight: 680; }
+
+/* The scale topped out at 28px, so a page title and a headline number carried
+   the same weight on screen. These are the steps above it. The tight tracking
+   is what stops a large system-font number from looking merely like a large
+   system font. */
+.display    { font-size: 44px; font-weight: 700; letter-spacing: -.035em; line-height: 1.08; }
+.display-l  { font-size: 58px; font-weight: 740; letter-spacing: -.04em;  line-height: 1.02; }
+.display-xl { font-size: 72px; font-weight: 760; letter-spacing: -.045em; line-height: 1; }
+.tnum { font-variant-numeric: tabular-nums; }
+/* Text in the brand gradient. -webkit- prefixes are not optional here; this is
+   the one property where every engine still wants them. */
+.grad-text {
+  background: var(--brand-grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+h2 {
+  font-size: 13px; margin: 30px 0 13px; font-weight: 640;
+  text-transform: uppercase; letter-spacing: .07em; color: var(--text-dim);
+}
+h3 { font-size: 15px; margin: 0 0 8px; font-weight: 620; letter-spacing: -.01em; }
+.sub { color: var(--text-2); font-size: 14px; margin: 0 0 20px; }
+.muted { color: var(--text-dim); }
+.mono { font-family: var(--mono); font-size: 13px; }
+.nowrap { white-space: nowrap; }
+.num-tab { font-variant-numeric: tabular-nums; }
+
+.page-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 20px; flex-wrap: wrap; margin-bottom: 22px;
+}
+
+/* ===========================================================================
+   Surfaces
+   =========================================================================== */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 14px; }
+.card-tight { padding: 14px 16px; }
+.card-flush { padding: 0; overflow: hidden; }
+
+.card-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; margin-bottom: 14px;
+}
+.card-head h3 { margin: 0; }
+.card-head .hint { font-size: 12.5px; color: var(--text-dim); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+/* The ratio is a variable because the two pages using this want different
+   things: the batch list should dominate its sidebar form, while the profile
+   needs the trophy grid wide enough to stay three across. Widening it globally
+   for the first silently squeezed the second into two columns. */
+.split-wide {
+  display: grid; grid-template-columns: var(--split-lead, 1.35fr) 1fr;
+  gap: 22px; align-items: start;
+}
+.split-wide-lead { --split-lead: 1.7fr; }
+@media (max-width: 980px) {
+  .split, .split-wide, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ===========================================================================
+   Stat tiles
+   =========================================================================== */
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.stat {
+  position: relative; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px 18px; box-shadow: var(--shadow);
+}
+/* A hairline of brand along the top edge. Enough to tie the row to the
+   product's colour; a full tinted tile four times over would shout. */
+.stat::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: var(--brand-grad); opacity: .75;
+}
+.stat .l {
+  font-size: 11.5px; color: var(--text-dim); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .055em; margin-bottom: 6px;
+}
+/* Was 28px — the same size as a page title, so the figure the page exists to
+   show carried no more weight than the word above it. Tabular so the row does
+   not jiggle as numbers change. */
+.stat .n {
+  font-size: 38px; font-weight: 700; letter-spacing: -.035em; line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.stat .n small { font-size: 15px; font-weight: 550; color: var(--text-dim); letter-spacing: 0; }
+.stat .d { font-size: 12.5px; color: var(--text-2); margin-top: 5px; }
+
+/* ===========================================================================
+   Charts
+   =========================================================================== */
+
+.ch-donut { display: block; }
+.ch-donut-value { font: 660 26px var(--sans); fill: var(--text); letter-spacing: -.03em; }
+.ch-donut-of { font-size: 14px; font-weight: 550; fill: var(--text-dim); }
+.ch-donut-label {
+  font: 600 10.5px var(--sans); fill: var(--text-dim);
+  text-transform: uppercase; letter-spacing: .07em;
+}
+
+.ch-hbars { display: block; overflow: visible; }
+.ch-bar-label { font: 500 12.5px var(--sans); fill: var(--text-2); }
+.ch-bar-value { font: 620 12.5px var(--sans); fill: var(--text); font-variant-numeric: tabular-nums; }
+.ch-bar-note { font: 400 11.5px var(--sans); fill: var(--text-dim); }
+.ch-row:hover .ch-bar-label, .ch-row:hover .ch-bar-value { fill: var(--accent-ink); }
+.ch-row { cursor: default; }
+
+.ch-cols { display: block; }
+.ch-col-value { font: 620 5px var(--sans); fill: var(--text); }
+.ch-col-label { font: 500 4.4px var(--sans); fill: var(--text-dim); }
+.ch-col:hover rect { filter: brightness(1.12); }
+
+.ch-area { display: block; }
+.ch-axis-label { font: 500 4.4px var(--sans); fill: var(--text-dim); }
+
+.ch-statusbar { display: block; border-radius: 3px; }
+
+.ch-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.ch-key { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.ch-key i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+
+/* ===========================================================================
+   Tables
+   =========================================================================== */
+
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+thead th {
+  font-size: 11.5px; text-transform: uppercase; letter-spacing: .055em;
+  color: var(--text-dim); font-weight: 640;
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--surface-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --- results heatmap --------------------------------------------------- */
+/* The name column was eating the table. Under `table-layout: auto` the data
+   cells asked for 34px each and the browser handed every leftover pixel to the
+   only column without a stated width — so on an 886px table the names took
+   614px to show 84px of text, and the heatmap was squashed into the right
+   third with a gulf of nothing beside it.
+   Fixed layout instead: the name column gets a real width and the challenge
+   columns divide what is left, so they grow when a batch has few challenges
+   and shrink when it has many. The .table-scroll wrapper still catches the
+   case where there are too many to fit. */
+.grid-table { table-layout: fixed; width: 100%; }
+.grid-table thead th { vertical-align: bottom; padding-bottom: 10px; }
+.grid-table thead th:first-child,
+.grid-table tbody td:first-child { width: 190px; }
+.grid-table th.rot { height: 128px; white-space: nowrap; min-width: 38px; padding: 0; }
+.grid-table th.rot > div {
+  transform: rotate(180deg); writing-mode: vertical-rl;
+  padding: 8px 3px; font-size: 11px; letter-spacing: 0;
+  text-transform: none; text-align: left; font-weight: 500; color: var(--text-2);
+}
+.cell { text-align: center; padding: 3px; }
+.cell a, .cell span {
+  display: block; border-radius: 5px; padding: 7px 2px;
+  font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.cell a:hover { text-decoration: none; outline: 2px solid var(--accent); outline-offset: 1px; }
+/* h0 = never attempted, h1 = attempted and scored zero. Both sit at the bottom
+   of the ramp, so colour alone can't separate them — the ring is the secondary
+   encoding that says "someone tried this", which is the distinction a teacher
+   actually cares about. */
+.h0 { background: transparent; color: var(--text-dim); opacity: .4; }
+.h1 {
+  background: var(--c-h1); color: var(--c-h-ink);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.h2 { background: var(--c-h2); color: var(--c-h-ink); }
+.h3 { background: var(--c-h3); color: var(--c-h-ink); }
+.h4 { background: var(--c-h4); color: var(--c-h4-ink); }
+.h5 { background: var(--c-h5); color: var(--c-h5-ink); }
+
+/* ===========================================================================
+   Pills & status
+   =========================================================================== */
+
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 620; letter-spacing: .005em;
+  white-space: nowrap;
+}
+.pill::before { font-size: 9px; line-height: 1; }
+.pill-pass  { background: var(--pass-soft); color: var(--pass); }
+.pill-pass::before { content: "\2713"; }
+.pill-fail  { background: var(--fail-soft); color: var(--fail); }
+.pill-fail::before { content: "\2715"; }
+.pill-warn  { background: var(--warn-soft); color: var(--warn); }
+.pill-warn::before { content: "\25B3"; }
+.pill-muted { background: var(--surface-3); color: var(--text-dim); }
+.pill-admin { background: var(--accent-soft); color: var(--accent-ink); }
+
+.pill-easy   { background: var(--pass-soft); color: var(--pass); }
+.pill-medium { background: var(--warn-soft); color: var(--warn); }
+.pill-hard   { background: var(--fail-soft); color: var(--fail); }
+
+/* ===========================================================================
+   Forms
+   =========================================================================== */
+
+label { display: block; font-size: 13px; font-weight: 600; margin: 15px 0 6px; }
+label:first-child { margin-top: 0; }
+label .hint { font-weight: 400; color: var(--text-dim); }
+
+input[type=text], input[type=email], input[type=password],
+input[type=number], input[type=date], textarea, select {
+  width: 100%; padding: 10px 12px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  font: inherit;
+}
+textarea { resize: vertical; min-height: 92px; }
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent;
+}
+input::placeholder, textarea::placeholder { color: var(--text-dim); }
+
+button, .btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px;
+  background: var(--accent); color: #fff;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  font: inherit; font-weight: 600; cursor: pointer;
+  transition: background .12s ease;
+}
+button:hover, .btn:hover { background: var(--accent-hover); text-decoration: none; color: #fff; }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border-color: var(--border-strong);
+}
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+.btn-danger { background: var(--fail); }
+.linkish {
+  background: none; border: none; color: var(--accent);
+  padding: 0; font: inherit; font-weight: 500; cursor: pointer;
+}
+.linkish:hover { text-decoration: underline; background: none; color: var(--accent-hover); }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ===========================================================================
+   Code & output
+   =========================================================================== */
+
+pre, code { font-family: var(--mono); }
+pre {
+  background: #12151b; color: #e6e9ef;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  overflow-x: auto; font-size: 13px; line-height: 1.55; margin: 8px 0;
+  border: 1px solid #232a34;
+}
+:not(pre) > code {
+  background: var(--surface-3); padding: 1.5px 5px;
+  border-radius: 4px; font-size: .9em; color: var(--text);
+}
+.io-block { margin: 0; }
+.io-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--text-dim); font-weight: 640; margin-bottom: 5px;
+}
+
+.statement { line-height: 1.7; }
+.statement h1 { font-size: 19px; margin-top: 0; }
+.statement h2 {
+  font-size: 15px; text-transform: none; letter-spacing: -.01em;
+  color: var(--text); margin: 22px 0 8px;
+}
+.statement table { margin: 12px 0; }
+.statement blockquote {
+  border-left: 3px solid var(--border-strong); margin: 12px 0;
+  padding-left: 14px; color: var(--text-2);
+}
+
+/* ===========================================================================
+   Notices
+   =========================================================================== */
+
+.notice {
+  border-radius: var(--radius-sm); padding: 12px 15px;
+  font-size: 14px; margin-bottom: 16px;
+  border: 1px solid transparent; border-left-width: 3px;
+}
+.notice-warn { background: var(--warn-soft); color: var(--warn); border-left-color: var(--warn); }
+.notice-info { background: var(--accent-soft); color: var(--accent-ink); border-left-color: var(--accent); }
+.notice-fail { background: var(--fail-soft); color: var(--fail); border-left-color: var(--fail); }
+.notice-pass { background: var(--pass-soft); color: var(--pass); border-left-color: var(--pass); }
+
+.empty {
+  text-align: center; padding: 46px 20px; color: var(--text-dim);
+  border: 1px dashed var(--border-strong); border-radius: var(--radius);
+  background: var(--surface);
+}
+.empty p { margin: 0 0 10px; }
+
+/* ===========================================================================
+   Progress bar (inline, in tables)
+   =========================================================================== */
+
+.bar { height: 7px; background: var(--c-track); border-radius: 999px; overflow: hidden; min-width: 84px; }
+.bar > span { display: block; height: 100%; border-radius: 999px; background: var(--c-good); }
+.bar.warn > span { background: var(--c-warn); }
+.bar.crit > span { background: var(--c-crit); }
+
+/* ===========================================================================
+   Misc
+   =========================================================================== */
+
+.breadcrumb { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+.breadcrumb a { color: var(--text-dim); }
+.breadcrumb a:hover { color: var(--text-2); }
+.divider { height: 1px; background: var(--border); margin: 22px 0; border: 0; }
+details > summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 6px 0; }
+
+.list-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 16px; border-bottom: 1px solid var(--border);
+}
+.list-row:last-child { border-bottom: 0; }
+.list-row:hover { background: var(--surface-2); }
+.list-row .grow { flex: 1 1 auto; min-width: 0; }
+.list-row .idx {
+  font: 600 12px var(--mono); color: var(--text-dim);
+  width: 24px; flex: 0 0 auto;
+}
+
+/* ===========================================================================
+   Code editor
+   The textarea is transparent and sits exactly on top of the highlighted <pre>.
+   Both MUST share font, size, line-height, padding and wrapping or the caret
+   drifts off the text — keep these two rule sets in sync.
+   =========================================================================== */
+
+.editor-shell {
+  position: relative; display: flex;
+  background: #12151b; border: 1px solid #232a34;
+  border-radius: var(--radius-sm); overflow: hidden;
+}
+.editor-shell:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.ed-gutter {
+  /* The chevron slot is reserved whether or not a line has one, so numbers
+     never shift sideways as the arrows come and go. */
+  flex: 0 0 auto; padding: 12px 8px 12px 4px; text-align: right;
+  color: #5b6472; background: rgba(0, 0, 0, .22);
+  font-family: var(--mono); font-size: 13px; line-height: 1.55;
+  user-select: none; overflow: hidden; min-width: 58px;
+}
+/* One row per visible line. Absolute positioning for the chevron rather than
+   a flex row: the row's height has to stay exactly one line-height of the
+   code beside it, and nothing inside it may be allowed to change that. */
+.ed-row { position: relative; }
+.ed-n { pointer-events: none; }
+
+.ed-fold {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 15px;
+  display: grid; place-items: center;
+  background: none; border: 0; padding: 0; margin: 0;
+  cursor: pointer;
+  /* Out of the tab order on purpose. A gutter of seventeen buttons between
+     the code and the Submit button would make the form unusable by keyboard;
+     the shortcuts below cover folding for anyone not using a mouse. */
+
+  /* Always visible, not hover-revealed. Editors get away with hiding these
+     because their users already know folding is there; nobody discovers a
+     control they cannot see, and the same note was made about the pane
+     dividers. Resting colour is a step brighter than the line numbers so the
+     arrow reads as something to press rather than as more gutter. */
+  color: #79828f;
+  transition: color var(--dur-quick) ease, rotate var(--dur-quick) var(--ease-out);
+}
+.ed-fold:hover { color: #e6e9ef; }
+.ed-fold:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+/* A shut fold is accent-coloured and turned: the line numbers jump across a
+   fold, and this is what says why. */
+.ed-fold.on { color: var(--accent); rotate: -90deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-fold { transition: none; }
+}
+.ed-body { position: relative; flex: 1 1 auto; min-width: 0; }
+
+/* --- these five must match between .ed-highlight and .ed-input ----------- */
+.ed-highlight, .ed-input {
+  margin: 0; padding: 12px 14px;
+  font-family: var(--mono); font-size: 13px; line-height: 1.55;
+  white-space: pre; tab-size: 4; border: 0;
+}
+.ed-highlight {
+  position: absolute; inset: 0; overflow: auto;
+  pointer-events: none; color: #e6e9ef; background: transparent;
+}
+.ed-input {
+  position: relative; display: block; width: 100%; min-height: 340px;
+  resize: vertical; background: transparent; color: transparent;
+  caret-color: #e6e9ef; overflow: auto; outline: none;
+}
+.ed-input::selection { background: rgba(106, 169, 233, .32); color: transparent; }
+
+.t-kw  { color: #c98cf0; font-weight: 600; }
+.t-str { color: #8fd08a; }
+.t-com { color: #6f7a89; font-style: italic; }
+.t-num { color: #e5a76a; }
+.t-bi  { color: #6ab3f0; }
+.t-def { color: #f0d67a; }
+.t-dec { color: #e58fa8; }
+
+/* ===========================================================================
+   Authorship signals
+   =========================================================================== */
+
+.signal-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 10px; margin: 12px 0;
+}
+.signal { background: var(--surface-2); border-radius: var(--radius-sm); padding: 11px 13px; }
+.signal .v { font-size: 19px; font-weight: 660; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.signal .k {
+  font-size: 10.5px; color: var(--text-dim); font-weight: 620;
+  text-transform: uppercase; letter-spacing: .05em; margin-top: 3px;
+}
+.signal.hot { background: var(--warn-soft); }
+.signal.hot .v { color: var(--warn); }
+
+/* ===========================================================================
+   Comments
+   =========================================================================== */
+
+.comment { border-left: 3px solid var(--border); padding: 2px 0 2px 14px; margin: 14px 0; }
+.comment.from-instructor { border-left-color: var(--accent); }
+.comment .meta { font-size: 12.5px; color: var(--text-dim); margin-bottom: 4px; display: flex; align-items: center; gap: 7px; }
+.comment .meta strong { color: var(--text); font-weight: 620; }
+.comment .body { white-space: pre-wrap; font-size: 14px; }
+.comment .replies { margin-left: 18px; }
+
+/* --- column chart (HTML, so labels stay crisp — see charts.columns) ------ */
+.ch-columns {
+  display: flex; align-items: flex-end; gap: 8px;
+  height: var(--ch-h, 132px);
+}
+.ch-c {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: stretch;
+  height: 100%;
+}
+.ch-c-v {
+  font-size: 12px; font-weight: 640; color: var(--text);
+  text-align: center; height: 17px; font-variant-numeric: tabular-nums;
+}
+.ch-c-track {
+  flex: 1 1 auto; display: flex; align-items: flex-end;
+  border-bottom: 1px solid var(--c-axis);
+}
+.ch-c-bar { width: 100%; border-radius: 3px 3px 0 0; transition: filter .12s ease; }
+.ch-c:hover .ch-c-bar { filter: brightness(1.12); }
+.ch-c-l {
+  font-size: 11.5px; color: var(--text-dim); text-align: center;
+  padding-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* --- area chart --------------------------------------------------------- */
+.ch-area-wrap { display: block; }
+.ch-area { display: block; }
+.ch-area-axis {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font-size: 11.5px; color: var(--text-dim); padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.ch-area-peak { color: var(--text-2); font-weight: 560; }
+
+/* ===========================================================================
+   Cockpit — the cohort workspace
+   Master-detail: a persistent roster on the left, one swappable pane on the
+   right. The instructor's unit of work is a person, so the roster never
+   leaves the screen and nothing scrolls away to get back to it.
+   =========================================================================== */
+
+.cockpit {
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .cockpit { grid-template-columns: 1fr; }
+  .rail { position: static !important; max-height: none !important; }
+}
+
+.rail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden auto;
+  box-shadow: var(--shadow);
+  /* Sticks below the 60px top bar and scrolls independently, so a long
+     roster never drags the pane beside it out of view. */
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+}
+.rail-head { padding: 8px; border-bottom: 1px solid var(--border); }
+.rail-link {
+  display: block; padding: 8px 12px; border-radius: var(--radius-sm);
+  font-size: 13.5px; font-weight: 550; color: var(--text-2);
+}
+.rail-link:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.rail-link.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 620; }
+
+.rail-label {
+  display: flex; justify-content: space-between; padding: 12px 16px 8px;
+  font-size: 11.5px; font-weight: 640; text-transform: uppercase;
+  letter-spacing: .055em; color: var(--text-dim);
+}
+.rail-row {
+  display: block; padding: 10px 16px; border-top: 1px solid var(--border);
+  color: var(--text);
+}
+.rail-row:hover { background: var(--surface-2); text-decoration: none; }
+.rail-row.on {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.rail-row.on .avatar-sm { background: var(--accent); color: #fff; }
+.rail-row .grow { flex: 1 1 auto; min-width: 0; overflow: hidden;
+                  text-overflow: ellipsis; white-space: nowrap; }
+
+.avatar-sm { width: 26px; height: 26px; font-size: 10px; flex: 0 0 auto; }
+.avatar-lg { width: 46px; height: 46px; font-size: 15px; flex: 0 0 auto;
+             background: var(--accent-soft); color: var(--accent-ink); }
+
+/* ===========================================================================
+   Attention strip
+   =========================================================================== */
+
+.attn {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px; margin-bottom: 20px;
+}
+.attn-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+}
+.attn-crit { border-left-color: var(--c-crit); }
+.attn-warn { border-left-color: var(--c-warn); }
+.attn-info { border-left-color: var(--accent); }
+.attn-head {
+  display: flex; align-items: center; gap: 7px; font-size: 11.5px;
+  font-weight: 640; text-transform: uppercase; letter-spacing: .055em;
+  margin-bottom: 7px;
+}
+.attn-crit .attn-head { color: var(--fail); }
+.attn-warn .attn-head { color: var(--warn); }
+.attn-info .attn-head { color: var(--accent-ink); }
+.attn-title { font-size: 15px; font-weight: 620; letter-spacing: -.01em; }
+.attn-body { font-size: 13.5px; color: var(--text-2); margin: 4px 0 0; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface-2); border-radius: 999px; padding: 4px 11px;
+  font-size: 12.5px; color: var(--text);
+}
+.chip:hover { background: var(--surface-3); text-decoration: none; }
+
+.swatch { width: 26px; height: 14px; border-radius: 4px; display: inline-block; }
+
+/* --- horizontal bars (HTML, so they fill the card and keep crisp text) --- */
+.ch-hbars { display: flex; flex-direction: column; gap: 7px; }
+.ch-hrow {
+  display: grid;
+  grid-template-columns: var(--ch-label, 190px) minmax(0, 1fr) 48px 46px;
+  align-items: center; gap: 12px;
+}
+.ch-hlabel {
+  font-size: 12.5px; color: var(--text-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ch-htrack {
+  height: 14px; background: var(--c-track); border-radius: 3px;
+  overflow: hidden; display: block;
+}
+.ch-hfill { display: block; height: 100%; border-radius: 3px; }
+.ch-hvalue {
+  font-size: 12.5px; font-weight: 620; color: var(--text);
+  font-variant-numeric: tabular-nums; text-align: right;
+}
+.ch-hnote { font-size: 11.5px; color: var(--text-dim); }
+.ch-hrow:hover .ch-hlabel, .ch-hrow:hover .ch-hvalue { color: var(--accent-ink); }
+@media (max-width: 640px) {
+  .ch-hrow { grid-template-columns: 1fr 44px; grid-template-areas: "l l" "t v"; }
+  .ch-hlabel { grid-area: l; } .ch-htrack { grid-area: t; } .ch-hvalue { grid-area: v; }
+  .ch-hnote { display: none; }
+}
+
+/* ===========================================================================
+   Setup guide — shown instead of the cockpit until a batch has people AND work
+   =========================================================================== */
+
+.setup { max-width: 720px; }
+.setup-intro { margin-bottom: 22px; }
+
+.step {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 13px;
+  box-shadow: var(--shadow);
+}
+.step-mark {
+  width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto;
+  display: grid; place-items: center;
+  background: var(--surface-3); color: var(--text-dim);
+  font-size: 13px; font-weight: 680;
+}
+.step.done .step-mark { background: var(--pass-soft); color: var(--pass); }
+.step.done h3 { color: var(--text-2); }
+.step-body { flex: 1 1 auto; min-width: 0; }
+.step-body h3 { margin: 3px 0 6px; }
+.step-body textarea, .step-body select { width: 100%; }
+
+/* The last step is context, not a task — it never gets a done state, so it
+   reads as quieter than the two that do. */
+.step-next { background: transparent; box-shadow: none; border-style: dashed; }
+
+/* --- chart axis labels ---------------------------------------------------
+   A column chart without these is a picture of some numbers: the reader has
+   no way to know what is being counted or what the buckets are. */
+.ch-axis-y {
+  font-size: 11.5px; color: var(--text-dim); font-weight: 600;
+  margin-bottom: 6px;
+}
+.ch-axis-x {
+  font-size: 11.5px; color: var(--text-dim); font-weight: 600;
+  text-align: center; margin-top: 6px;
+}
+/* An empty bucket shows a muted zero above an empty slot — never a coloured
+   sliver, which reads as "a little of something" rather than "none". */
+.ch-c-zero { color: var(--text-dim); font-weight: 550; }
+
+/* ===========================================================================
+   Cohort performance tier
+   Metallic tier colours are IDENTITY, not a data encoding — the tier name is
+   always written out beside them, so colour is never the only channel.
+   =========================================================================== */
+
+.tier-bronze { --tier: #b4703c; --tier-soft: #f7ede4; }
+.tier-silver { --tier: #78859a; --tier-soft: #eef1f5; }
+.tier-gold   { --tier: #bd9219; --tier-soft: #faf2dc; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tier-bronze { --tier: #d08b57; --tier-soft: #2b1f16; }
+  :root:not([data-theme="light"]) .tier-silver { --tier: #a3b0c0; --tier-soft: #1e242c; }
+  :root:not([data-theme="light"]) .tier-gold   { --tier: #dcb13a; --tier-soft: #2b2412; }
+}
+
+.perf-top {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr);
+  gap: 26px; align-items: center;
+}
+@media (max-width: 760px) { .perf-top { grid-template-columns: 1fr; } }
+
+.perf-badge { text-align: center; }
+.perf-tier {
+  margin-top: 10px; font-size: 15px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--tier);
+}
+
+.tier-ring { display: block; margin: 0 auto; }
+.tier-ring-value { font: 700 38px var(--sans); fill: var(--text); letter-spacing: -.04em; }
+.tier-ring-of {
+  font: 600 10.5px var(--sans); fill: var(--text-dim);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+/* The ring sweeps in from empty. This is the one piece of motion in the app,
+   and it earns its place by pulling the eye to the single number the card
+   exists for. */
+.tier-ring-fill {
+  stroke-dasharray: var(--dash) var(--gap);
+  animation: tier-sweep .9s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes tier-sweep {
+  from { stroke-dasharray: 0 9999; }
+}
+
+.perf-parts { display: flex; flex-direction: column; gap: 15px; }
+.perf-part-head { display: flex; justify-content: space-between; align-items: baseline; }
+.perf-part-label { font-size: 13.5px; font-weight: 600; }
+.perf-part-value {
+  font-size: 14px; font-weight: 680; font-variant-numeric: tabular-nums;
+}
+.perf-track {
+  height: 9px; background: var(--c-track); border-radius: 999px;
+  overflow: hidden; margin-top: 6px;
+}
+.perf-fill {
+  height: 100%; border-radius: 999px; background: var(--tier);
+  width: var(--w);
+  animation: perf-grow .8s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i) * 50ms + 60ms);
+}
+@keyframes perf-grow { from { width: 0; } }
+.perf-part-detail { font-size: 12.5px; color: var(--text-dim); margin: 6px 0 0; }
+
+/* --- the tier scale, with every cut-off printed ------------------------- */
+.tier-scale { position: relative; margin-top: 26px; padding-top: 14px; }
+.tier-bands { display: flex; gap: 3px; }
+.tier-band {
+  position: relative; height: 30px; border-radius: 5px;
+  background: var(--tier-soft); display: flex; align-items: center;
+  justify-content: center;
+}
+.tier-band-name {
+  font-size: 11.5px; font-weight: 640; color: var(--tier);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.tier-band-floor {
+  position: absolute; left: 0; top: -16px;
+  font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums;
+}
+.tier-marker {
+  position: absolute; top: 6px; bottom: -6px; width: 0;
+  border-left: 2px solid var(--text);
+  animation: tier-slide .9s cubic-bezier(.22, 1, .36, 1) both; animation-delay: .3s;
+}
+@keyframes tier-slide { from { left: 0; opacity: 0; } }
+.tier-marker-dot {
+  position: absolute; top: -5px; left: -5px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--text);
+}
+
+/* Motion is a nicety, never the message — every number here is also written
+   out, so removing the animation loses nothing. */
+@media (prefers-reduced-motion: reduce) {
+  .tier-ring-fill, .perf-fill, .tier-marker { animation: none; }
+}
+
+/* ===========================================================================
+   Profile — the chase, trophies, leaderboard
+   =========================================================================== */
+
+/* --- the chase: one named person and an exact gap ----------------------- */
+.chase {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 15px 18px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 11px;
+}
+.chase-lead { border-left-color: var(--tier, var(--text-2)); flex-direction: row; align-items: center; gap: 12px; }
+.chase-icon { color: var(--tier, var(--text-2)); display: flex; }
+.chase-text { font-size: 14px; color: var(--text-2); }
+.chase-text strong { color: var(--text); font-weight: 660; }
+
+.chase-bar {
+  position: relative; height: 10px; border-radius: 999px;
+  background: var(--c-track);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
+}
+.chase-you {
+  position: absolute; inset: 0 auto 0 0; width: var(--w);
+  background: var(--brand-grad); border-radius: 999px;
+  box-shadow: 0 1px 6px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: perf-grow .8s cubic-bezier(.22, 1, .36, 1) both;
+}
+/* The target sits ON the same bar so the gap is a distance you can see, not
+   two numbers to subtract. */
+.chase-mark {
+  position: absolute; top: -4px; bottom: -4px; width: 2px;
+  background: var(--text); border-radius: 2px;
+}
+.chase-mark::after {
+  content: ""; position: absolute; top: -4px; left: -3px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--text);
+}
+
+/* --- trophies ----------------------------------------------------------- */
+.trophy-grid {
+  /* 140, not 148. Three across needs 3x148 + 2x12 of gap = 468px and the
+     column gives 458 — it missed by ten pixels and silently fell back to two,
+     which made the card half a row taller than the one beside it. */
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+.trophy {
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px 13px; text-align: center; background: var(--surface-2);
+}
+.trophy-medal {
+  width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 9px;
+  display: grid; place-items: center;
+}
+/* Earned has to look WON, and it did not.
+   The background is --tier-soft, which at Bronze is a muted cream, and the
+   border was transparent — so an earned trophy sat paler than the locked ones
+   beside it on clean --surface-2. Exactly backwards: the one you worked for
+   looked like the one you hadn't.
+   A tier-coloured edge and a tinted lift now carry it, and locked recedes
+   further, so the grid reads at a glance instead of on inspection. */
+.trophy.earned {
+  background: var(--tier-soft, var(--surface-2));
+  border-color: color-mix(in srgb, var(--tier, var(--text-2)) 45%, transparent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--tier, var(--text-2)) 18%, transparent);
+  animation: trophy-in .38s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i) * 35ms + 60ms);
+}
+.trophy.earned .trophy-medal {
+  background: var(--tier, var(--text-2)); color: #fff;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--tier, var(--text-2)) 40%, transparent);
+}
+.trophy.earned .trophy-name { color: var(--text); }
+.trophy.locked { opacity: .55; }
+.trophy.locked .trophy-medal { background: var(--surface-3); color: var(--text-dim); }
+@keyframes trophy-in {
+  from { opacity: .25; transform: translateY(6px) scale(.96); }
+}
+.trophy-name { font-size: 13px; font-weight: 640; margin-bottom: 3px; }
+.trophy-desc { font-size: 11.5px; color: var(--text-dim); line-height: 1.4; }
+.trophy-track {
+  height: 4px; background: var(--c-track); border-radius: 999px;
+  margin: 9px 0 5px; overflow: hidden;
+}
+.trophy-fill {
+  height: 100%; width: var(--w); background: var(--text-dim); border-radius: 999px;
+  animation: perf-grow .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: .3s;
+}
+.trophy-progress {
+  font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums;
+  margin-top: 6px;
+}
+.trophy-got { color: var(--tier, var(--text-2)); font-weight: 660; }
+
+/* --- the goal line ------------------------------------------------------ */
+.goal {
+  display: flex; align-items: center; gap: 11px;
+  margin-top: 18px; padding: 13px 15px;
+  background: var(--surface-2); border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--text-2);
+}
+.goal strong { color: var(--text); font-weight: 660; }
+.goal-icon { color: var(--tier); display: flex; flex: 0 0 auto; }
+.goal-tier { color: var(--tier); }
+.goal-top { background: var(--tier-soft); }
+
+/* --- leaderboard -------------------------------------------------------- */
+.tier-pill {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 640; letter-spacing: .02em;
+  background: var(--tier-soft); color: var(--tier);
+}
+.board-rank {
+  font-variant-numeric: tabular-nums; font-weight: 660;
+  color: var(--text-dim); font-size: 15px;
+}
+.board-track {
+  flex: 1 1 auto; height: 7px; background: var(--c-track);
+  border-radius: 999px; overflow: hidden; min-width: 70px;
+}
+.board-fill {
+  height: 100%; width: var(--w); background: var(--tier); border-radius: 999px;
+  animation: perf-grow .7s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i) * 30ms);
+}
+/* The viewer's own row and the one they're chasing are the only two marked.
+   Nothing marks the bottom — there is no last-place styling anywhere here. */
+.board-me td { background: var(--accent-soft); }
+.board-me .board-rank { color: var(--accent-ink); }
+.board-target td { background: var(--surface-2); }
+.board tbody tr:hover td { background: var(--surface-3); }
+.board-me:hover td { background: var(--accent-soft); }
+
+.avatar-lg.tier-gold, .avatar-sm.tier-gold,
+.avatar-lg.tier-silver, .avatar-sm.tier-silver,
+.avatar-lg.tier-bronze, .avatar-sm.tier-bronze {
+  background: var(--tier-soft); color: var(--tier);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trophy.earned, .chase-you, .trophy-fill, .board-fill { animation: none; }
+}
+
+/* ===========================================================================
+   Trainee hero — the first thing after signing in
+   Where you stand, who is one place ahead, and the single next thing that
+   moves you up. Everything else on the page is detail behind this band.
+   =========================================================================== */
+
+.hero {
+  display: grid; grid-template-columns: 168px minmax(0, 1fr);
+  gap: 28px; align-items: center;
+  background:
+    radial-gradient(120% 140% at 0% 0%,
+      color-mix(in srgb, var(--tier) 12%, transparent) 0%, transparent 62%),
+    var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 26px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; text-align: center; } }
+
+.hero-ring { text-align: center; }
+.hero-tier {
+  margin-top: 8px; font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .12em; color: var(--tier);
+}
+
+.hero-goal {
+  font-size: 21px; font-weight: 640; letter-spacing: -.02em;
+  margin: 0 0 4px; color: var(--text);
+  text-transform: none;   /* h2 is a section rule elsewhere; here it's a headline */
+}
+.hero-goal strong { font-weight: 720; }
+.hero-next { color: var(--tier); }
+
+.hero-chase { margin-top: 14px; }
+.hero-chase-text {
+  font-size: 13.5px; color: var(--text-2); margin: 9px 0 0;
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.hero-chase-text strong { color: var(--text); font-weight: 640; }
+.hero-chase-text svg { color: var(--tier); flex: 0 0 auto; }
+
+.hero-stats {
+  display: flex; gap: 26px; margin-top: 18px; padding-top: 16px;
+  border-top: 1px solid var(--border); flex-wrap: wrap;
+}
+.hero-stat { display: flex; flex-direction: column; }
+.hero-stat .v {
+  font-size: 21px; font-weight: 680; letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+.hero-stat .v small { font-size: 13px; font-weight: 550; color: var(--text-dim); }
+.hero-stat .k {
+  font-size: 11px; color: var(--text-dim); font-weight: 620;
+  text-transform: uppercase; letter-spacing: .06em; margin-top: 2px;
+}
+
+/* --- compact trophy strip ------------------------------------------------ */
+.trophy-strip { display: flex; flex-wrap: wrap; gap: 9px; }
+.trophy-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 11px 9px 9px; border-radius: var(--radius-sm);
+  background: var(--surface-2); border: 1px solid var(--border);
+  min-width: 88px; flex: 1 1 88px;
+}
+.trophy-chip-medal {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-3); color: var(--text-dim);
+}
+.trophy-chip.earned {
+  background: var(--tier-soft); border-color: transparent;
+  animation: trophy-in .38s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i) * 35ms + 60ms);
+}
+.trophy-chip.earned .trophy-chip-medal {
+  background: var(--tier); color: #fff;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--tier) 45%, transparent);
+}
+.trophy-chip.locked { opacity: .66; }
+.trophy-chip-name {
+  font-size: 11.5px; font-weight: 620; text-align: center; line-height: 1.25;
+}
+.trophy-chip-prog {
+  font-size: 10.5px; color: var(--text-dim); font-variant-numeric: tabular-nums;
+}
+
+/* --- mini leaderboard ---------------------------------------------------- */
+.mini-row {
+  display: grid; grid-template-columns: 22px 26px minmax(0, 1fr) 72px 30px;
+  align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  animation: mini-in .32s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i) * 30ms + 40ms);
+}
+@keyframes mini-in { from { opacity: .25; transform: translateX(-5px); } }
+.mini-row.mine { background: var(--accent-soft); }
+.mini-row.target { background: var(--surface-2); }
+.mini-rank {
+  font-size: 13px; font-weight: 680; color: var(--text-dim);
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+.mini-row.mine .mini-rank { color: var(--accent-ink); }
+.mini-name {
+  font-size: 13.5px; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; display: flex; align-items: center; gap: 7px;
+}
+.mini-track { height: 6px; background: var(--c-track); border-radius: 999px; overflow: hidden; }
+.mini-fill {
+  display: block; height: 100%; width: var(--w); background: var(--tier);
+  border-radius: 999px;
+  animation: perf-grow .7s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i) * 35ms + 60ms);
+}
+.mini-score {
+  font-size: 13px; font-weight: 640; font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* Marks the jump when ranks are skipped, so 1,2,3 then 6 doesn't read as a
+   contiguous list. */
+.board-gap {
+  text-align: center; color: var(--text-dim); font-size: 13px;
+  letter-spacing: .2em; padding: 2px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trophy-chip.earned, .mini-row, .mini-fill { animation: none; }
+}
+
+/* ===========================================================================
+   Workbench — the challenge page
+   A full-height two-pane layout: problem on the left, editor and results on
+   the right, each scrolling independently. The action bar never moves.
+
+   This is the standard shape for a browser code tool, and it exists because
+   the document layout was wrong for the job: an editor in normal page flow
+   scrolls off the screen while you are typing in it.
+   =========================================================================== */
+
+.workbench {
+  height: calc(100vh - 60px);       /* 60px is the top bar */
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* --- action bar --------------------------------------------------------- */
+.wb-bar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 18px; height: 52px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.wb-title {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+  font-size: 14px; color: var(--text-2);
+}
+.wb-title strong {
+  color: var(--text); font-weight: 640; font-size: 15px;
+  letter-spacing: -.01em; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.wb-sep { color: var(--text-dim); }
+.wb-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+
+/* --- panes -------------------------------------------------------------- */
+/* Three tracks: the problem pane, the drag handle, and the editor column.
+   --wb-split is written by the divider and remembered per browser. The
+   minmax floors are what stop a drag from destroying the layout — neither
+   pane can be squeezed to nothing. */
+.wb-panes {
+  flex: 1 1 auto; min-height: 0;
+  display: grid;
+  grid-template-columns:
+    minmax(240px, var(--wb-split, 1fr)) auto minmax(320px, 1fr);
+}
+.wb-left {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--surface);
+}
+/* Same idea vertically. --wb-results defaults to `auto`, so an empty results
+   panel is content-sized (~110px) until someone drags it; after that it holds
+   whatever height they chose. */
+.wb-right {
+  display: grid; min-height: 0; min-width: 0;
+  /* 250px, not 150 — the editor row also carries a 38px header, a 30px footer
+     and possibly a notice strip, so a 150px floor left only 82px of actual
+     code area. The floor has to budget for the chrome, not just the row. */
+  grid-template-rows: minmax(250px, 1fr) auto minmax(38px, var(--wb-results, auto));
+}
+
+/* --- left: tabs over a scrolling panel ---------------------------------- */
+.wb-tabs {
+  flex: 0 0 auto; display: flex; gap: 2px; padding: 0 12px;
+  border-bottom: 1px solid var(--border); background: var(--surface-2);
+}
+.wb-tab {
+  background: none; border: 0; padding: 11px 13px;
+  font-size: 13.5px; font-weight: 550; color: var(--text-2);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  display: flex; align-items: center; gap: 7px;
+}
+.wb-tab:hover { color: var(--text); background: none; }
+.wb-tab.on { color: var(--accent-ink); font-weight: 640; border-bottom-color: var(--accent); }
+.wb-count {
+  background: var(--surface-3); color: var(--text-dim);
+  border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 620;
+}
+.wb-tab.on .wb-count { background: var(--accent-soft); color: var(--accent-ink); }
+
+.wb-scroll { flex: 1 1 auto; overflow-y: auto; padding: 20px 22px 40px; min-height: 0; }
+.wb-scroll .statement h1 { font-size: 18px; }
+.wb-scroll > table { font-size: 13.5px; }
+
+/* --- right: editor fills, results sit beneath --------------------------- */
+.wb-editor {
+  min-height: 0; min-width: 0;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+}
+/* Content-sized rather than a fixed share: empty it is just a header and two
+   lines, so the editor gets the room. It grows with real results up to a cap,
+   then scrolls — the editor never shrinks below half the column. */
+.wb-results {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  background: var(--surface);
+}
+
+.wb-head {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px; height: 38px;
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.wb-head-title {
+  font-size: 12px; font-weight: 640; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--text-2);
+}
+.wb-lang {
+  font-size: 11.5px; font-weight: 600; color: var(--text-dim);
+  background: var(--surface-3); border-radius: 5px; padding: 2px 8px;
+}
+.wb-head-spacer { flex: 1 1 auto; }
+
+/* --- pane controls ------------------------------------------------------
+   Collapse and maximize, in the header of each pane. Deliberately quiet at
+   rest — --text-dim, no chrome — because they are always on screen and the
+   code is what you are meant to be looking at. */
+.wb-ctl { display: flex; align-items: center; gap: 1px; flex: 0 0 auto; }
+.wb-ctl-btn {
+  background: none; border: 0; padding: 4px; border-radius: 5px;
+  display: grid; place-items: center; line-height: 0;
+  color: var(--text-dim);
+  transition: background .12s ease, color .12s ease;
+}
+.wb-ctl-btn:hover { background: var(--surface-3); color: var(--text); }
+.wb-ctl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+/* Maximized: the button is now the way back, so it says so — accent, and the
+   icon flips to the inward arrows. */
+.wb-ctl-btn.on { color: var(--accent-ink); background: var(--accent-soft); }
+.wb-ctl-btn .wb-ico-in { display: none; }
+.wb-ctl-btn.on .wb-ico-in { display: block; }
+.wb-ctl-btn.on .wb-ico-out { display: none; }
+/* The base chevron points right; each pane rotates it to face the direction
+   the pane folds away in. */
+.wb-chev-l { transform: rotate(180deg); }
+.wb-chev-u { transform: rotate(-90deg); }
+.wb-chev-d { transform: rotate(90deg); }
+
+/* The pane controls come first when the header runs out of room — a pane you
+   cannot resize is worse than one whose byline is clipped. */
+.wb-head-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Notices inside the editor column are full-bleed strips, not floating cards —
+   a rounded box here would push the editor down and break the panel edge. */
+.wb-strip {
+  flex: 0 0 auto; padding: 9px 14px; font-size: 12.5px;
+  border-bottom: 1px solid var(--border);
+  /* Grows into place instead of appearing. max-height is driven from JS with
+     the measured height — see openStrip() — because a CSS cap big enough for
+     the longest message makes every shorter one finish early and snap. The
+     padding and the rule underneath have to travel too, or the strip leaves a
+     20px ghost of itself behind at zero height. */
+  overflow: hidden;
+  transition: max-height var(--dur-strip) var(--ease-move),
+              opacity calc(var(--dur-strip) * .8) var(--ease-move),
+              translate var(--dur-strip) var(--ease-bounce),
+              padding-top var(--dur-strip) var(--ease-move),
+              padding-bottom var(--dur-strip) var(--ease-move),
+              border-bottom-width var(--dur-strip) var(--ease-move);
+}
+/* The notice drops in and settles rather than simply getting taller: the box
+   opens on --ease-move while the text inside rides down past its resting line
+   and comes back on --ease-bounce. Only 7px — enough to give the arrival a
+   direction, not enough to look like a spring. */
+.wb-strip.shut { translate: 0 -7px; }
+.wb-strip.shut {
+  opacity: 0; padding-top: 0; padding-bottom: 0; border-bottom-width: 0;
+}
+.wb-strip.notice-info { background: var(--accent-soft); color: var(--accent-ink); }
+.wb-strip.notice-warn { background: var(--warn-soft); color: var(--warn); }
+.wb-strip.notice-fail { background: var(--fail-soft); color: var(--fail); }
+
+/* The editor becomes the flexible child: no border, no radius, fills the gap. */
+.wb-editor .editor-shell {
+  flex: 1 1 auto; min-height: 0;
+  margin: var(--ed-inset);
+  border: 1px solid var(--ed-frame);
+  border-radius: var(--ed-radius);
+}
+.wb-editor .ed-body { display: flex; min-height: 0; }
+.wb-editor .ed-input {
+  min-height: 0; height: 100%; resize: none;
+}
+.wb-editor .ed-gutter { padding-bottom: 40px; }
+
+/* One line. It has to stay visible — it is the honest half of measuring how
+   people work — but it does not get to cost three lines of editor. */
+.wb-foot {
+  flex: 0 0 auto; padding: 7px 14px; height: 30px;
+  font-size: 11.5px; color: var(--text-dim); line-height: 16px;
+  background: var(--surface-2); border-top: 1px solid var(--border);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.wb-output { flex: 1 1 auto; overflow-y: auto; padding: 12px 14px; min-height: 0; }
+.wb-output .card { box-shadow: none; }
+.wb-output-empty { color: var(--text-dim); font-size: 12.5px; }
+.wb-output-empty p { margin: 0 0 3px; }
+.wb-output-empty strong { color: var(--text-2); }
+
+/* --- collapsed panes ----------------------------------------------------
+   A collapsed pane is display:none, not a zero-width box: a 0px pane still
+   holds a focusable textarea, so tabbing would land the caret in something
+   nobody can see. The track collapses to 0 and the divider — which keeps its
+   own track, `auto` — is all that is left of the pane, which is what makes it
+   the obvious thing to click to bring the pane back.
+
+   Only above 900px. Below that the layout is a document with no dividers, so
+   a collapsed pane there would be unreachable. */
+@media (min-width: 901px) {
+  /* Place every pane in its own track by hand. Auto-placement is not good
+     enough here: a display:none child is dropped from the flow entirely, so
+     hiding the problem pane slid the divider into track 1 and the editor
+     column into track 2 — which is `auto`, so the editor came out 360px wide
+     instead of full width. Named tracks make a hidden pane leave a hole
+     rather than shunt its siblings along. */
+  .wb-panes > .wb-left     { grid-column: 1; }
+  .wb-panes > .wb-divider-v { grid-column: 2; }
+  .wb-panes > .wb-right    { grid-column: 3; }
+  .wb-right > .wb-editor    { grid-row: 1; }
+  .wb-right > .wb-divider-h { grid-row: 2; }
+  .wb-right > .wb-results   { grid-row: 3; }
+
+  .wb-panes.collapse-left  { grid-template-columns: 0 auto minmax(320px, 1fr); }
+  .wb-panes.collapse-right { grid-template-columns: minmax(240px, 1fr) auto 0; }
+  .wb-right.collapse-editor  { grid-template-rows: 0 auto minmax(38px, 1fr); }
+  .wb-right.collapse-results { grid-template-rows: minmax(250px, 1fr) auto 0; }
+
+  /* display:none is a SEPARATE class from the zero track, and it lands only
+     once the fold has finished animating. Doing both at once is what made the
+     pane blink out: display:none takes effect immediately and has nothing to
+     interpolate, so there was no fold to see. `collapse-*` squeezes the track
+     to zero over --dur-fold; `folded-*` then takes the pane out of the
+     document, which is what stops a 0px pane from holding a focusable
+     textarea nobody can see. Reopening runs it backwards: drop `folded-*`
+     first so the pane exists to be animated, then release the track. */
+  .wb-panes.folded-left  > .wb-left  { display: none; }
+  .wb-panes.folded-right > .wb-right { display: none; }
+  .wb-right.folded-editor  > .wb-editor  { display: none; }
+  .wb-right.folded-results > .wb-results { display: none; }
+
+  /* Only while a fold is in flight. A permanent transition on the track list
+     would put 240ms of lag behind every drag of the divider, turning a direct
+     manipulation into a rubber band. */
+  .wb-panes.wb-folding { transition: grid-template-columns var(--dur-fold) var(--ease-bounce); }
+  /* .wb-right is the one element that is BOTH a child that fades away (when
+     the whole editor column folds) and a container that folds its own rows.
+     Two `transition` declarations on one element do not merge — the later one
+     replaces the earlier — and the fade rule below matches it at the same
+     specificity, so it silently won and the vertical fold stopped animating.
+     Hence the extra `.wb-panes >` here to outrank it, and hence this rule
+     restating the fade properties rather than leaving them to be inherited
+     from a declaration it overrides. */
+  .wb-panes > .wb-right.wb-folding {
+    transition: grid-template-rows var(--dur-fold) var(--ease-bounce),
+                opacity calc(var(--dur-fold) * .55) var(--ease-move),
+                translate var(--dur-fold) var(--ease-bounce);
+  }
+
+  /* THE SLIDE. Shrinking the track on its own reads as a crush — the pane is
+     squeezed against its own edge and the text is guillotined in place. The
+     pane also travels in the direction it is leaving, so what you see is a
+     panel moving off and the space closing behind it.
+     `translate` rather than `transform`, so it composites on its own and does
+     not collide with anything else that wants the transform property.
+     The overshoot is the point of --ease-bounce here, and it is worth being
+     clear about WHERE it is visible: closing, the leaving pane's track cannot
+     go below zero, so the bounce shows up on the pane that GAINS the room —
+     the editor takes a little more than its share and settles back. Opening,
+     it is the returning pane that slides past home and settles. Either way
+     the overshoot lands on whatever is arriving, which is what makes it read
+     as weight rather than as a wobble. */
+  .wb-panes > .wb-left,
+  .wb-panes > .wb-right,
+  .wb-right > .wb-editor,
+  .wb-right > .wb-results {
+    transition: opacity calc(var(--dur-fold) * .55) var(--ease-move),
+                translate var(--dur-fold) var(--ease-bounce);
+  }
+  .wb-panes.collapse-left  > .wb-left    { opacity: 0; translate: -40px 0; }
+  .wb-panes.collapse-right > .wb-right   { opacity: 0; translate:  40px 0; }
+  .wb-right.collapse-editor  > .wb-editor  { opacity: 0; translate: 0 -28px; }
+  .wb-right.collapse-results > .wb-results { opacity: 0; translate: 0  28px; }
+
+  /* Clip rather than spill: at a zero track the header row is still wider
+     than the pane, and grid items refuse to shrink past min-content without
+     being told to. The clip on the CONTAINERS is what the slide needs — a
+     pane translating out has to disappear at the edge of the grid rather than
+     paint over its neighbour or the page margin. */
+  .wb-left, .wb-editor { overflow: hidden; min-width: 0; }
+  .wb-panes, .wb-right { overflow: hidden; }
+}
+
+/* --- narrow screens: back to a document --------------------------------- */
+@media (max-width: 900px) {
+  .workbench { height: auto; overflow: visible; }
+  .wb-panes { grid-template-columns: 1fr; }
+  .wb-left { border-right: 0; border-bottom: 1px solid var(--border); }
+  .wb-scroll { overflow-y: visible; }
+  .wb-editor .editor-shell { min-height: 320px; }
+  .wb-results { height: auto; }
+  .wb-bar { position: sticky; top: 60px; z-index: 5; }
+  /* Nothing to collapse into: the panes are stacked and the dividers are gone,
+     so the button would fold a pane away with no way back. */
+  .wb-ctl { display: none; }
+}
+
+/* --- drag handles -------------------------------------------------------
+   A 1px line with a faint grip was invisible until the pointer was already
+   on it, which makes a control nobody discovers. It is now a real gutter:
+   10px of page background between two raised panes, so it reads as a seam
+   whether or not you touch it, with three dots that say "grab me".
+
+   The dots are drawn with box-shadow on a single 3px element — no extra
+   markup, and they recolour with one rule. */
+
+.wb-divider {
+  position: relative; background: var(--bg);
+  border: 0; padding: 0; margin: 0;
+  display: grid; place-items: center;
+  touch-action: none;
+  transition: background var(--dur-quick) ease,
+              box-shadow var(--dur-quick) ease,
+              width var(--dur-fold) var(--ease-move),
+              height var(--dur-fold) var(--ease-move);
+}
+.wb-divider-v {
+  width: 11px; cursor: col-resize;
+  box-shadow: inset 1px 0 0 var(--border), inset -1px 0 0 var(--border);
+}
+.wb-divider-h {
+  height: 11px; cursor: row-resize;
+  box-shadow: inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border);
+}
+
+/* Three dots. Visible at rest — that is the whole point of the change. */
+/* The grip and the chevron occupy the same cell and cross-fade, so the
+   divider never blinks between its two jobs. They are both always in the
+   layout; only opacity and scale move. */
+.wb-divider::before, .wb-divider-chev {
+  grid-area: 1 / 1;
+  /* `scale` and `rotate` as their own properties, not one `transform`. The
+     chevron's rotation is a fixed orientation per direction; folding it into
+     the same transform as the scale would animate the two together and spin
+     the arrow 180° on the way in — but only on the sides that happen to be
+     rotated. Separate properties keep the spin out of it. */
+  transition: opacity calc(var(--dur-fold) * .8) var(--ease-move),
+              scale var(--dur-fold) var(--ease-out),
+              background var(--dur-quick) ease,
+              box-shadow var(--dur-quick) ease,
+              color var(--dur-quick) ease;
+}
+.wb-divider::before {
+  content: ""; display: block;
+  width: 3px; height: 3px; border-radius: 50%;
+  background: var(--text-dim);
+  transition: background .12s ease, box-shadow .12s ease;
+}
+.wb-divider-v::before {
+  box-shadow: 0 -8px 0 var(--text-dim), 0 8px 0 var(--text-dim);
+}
+.wb-divider-h::before {
+  box-shadow: -8px 0 0 var(--text-dim), 8px 0 0 var(--text-dim);
+}
+
+/* Hit area extends past the visible gutter — 11px is grabbable, 18px is
+   comfortable, and the overshoot costs nothing since the panes beside it
+   are scroll containers rather than click targets at the very edge. */
+.wb-divider::after {
+  content: ""; position: absolute;
+}
+.wb-divider-v::after { top: 0; bottom: 0; left: -4px; right: -4px; }
+.wb-divider-h::after { left: 0; right: 0; top: -4px; bottom: -4px; }
+
+.wb-divider:hover, .wb-divider:focus-visible, .wb-divider.dragging {
+  background: var(--surface-3);
+}
+.wb-divider:hover::before,
+.wb-divider:focus-visible::before,
+.wb-divider.dragging::before { background: var(--accent); }
+.wb-divider-v:hover::before,
+.wb-divider-v:focus-visible::before,
+.wb-divider-v.dragging::before { box-shadow: 0 -8px 0 var(--accent), 0 8px 0 var(--accent); }
+.wb-divider-h:hover::before,
+.wb-divider-h:focus-visible::before,
+.wb-divider-h.dragging::before { box-shadow: -8px 0 0 var(--accent), 8px 0 0 var(--accent); }
+
+.wb-divider:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* While dragging, stop the text under the pointer from being selected and
+   keep the resize cursor even when the pointer leaves the handle. */
+/* Motion is decoration here: every one of these states is reachable and
+   readable without it, so under reduced-motion they simply happen. The JS
+   checks the same query and skips its own sequencing, so nothing is left
+   mid-fold. */
+@media (prefers-reduced-motion: reduce) {
+  .wb-panes, .wb-right, .wb-divider, .wb-divider::before, .wb-divider-chev,
+  .wb-strip, .wb-panes > .wb-left, .wb-panes > .wb-right,
+  .wb-right > .wb-editor, .wb-right > .wb-results {
+    transition: none !important;
+  }
+  /* Not just "do not animate the slide" — do not OFFSET at all. Without this
+     a folded pane still carries its 40px displacement, which is invisible
+     while it is display:none and then wrong for the split second before the
+     class comes off on the way back. */
+  .wb-panes > .wb-left, .wb-panes > .wb-right,
+  .wb-right > .wb-editor, .wb-right > .wb-results,
+  .wb-strip { translate: none !important; }
+}
+
+body.wb-dragging-x, body.wb-dragging-x * { cursor: col-resize !important; user-select: none !important; }
+body.wb-dragging-y, body.wb-dragging-y * { cursor: row-resize !important; user-select: none !important; }
+
+/* --- a divider whose pane is folded away --------------------------------
+   With one side at zero there is nothing left to resize, so the divider
+   stops being a handle and becomes the button that brings the pane back.
+   It says so: wider, lit, a cursor that clicks, and a chevron in place of
+   the grip pointing the way the pane will open. */
+/* Present at all times, invisible until the pane is folded — display:none
+   cannot cross-fade, and this element has to trade places with the grip. */
+.wb-divider-chev { color: var(--text-2); opacity: 0; scale: .4; }
+/* Same --bg fill as the resting gutter, deliberately: it is the same object in
+   the same place, so changing which way it reads — recessed seam to raised
+   button — would look like a different control had appeared. A --surface-2
+   fill was tried and measured 1.12:1 against the panes, i.e. invisible; what
+   makes a 17px rail read is the crisp edge and the chevron, not the fill. */
+.wb-divider[data-restore] {
+  cursor: pointer;
+  background: var(--bg);
+}
+.wb-divider[data-restore]::before { opacity: 0; scale: .4; }
+.wb-divider[data-restore] .wb-divider-chev { opacity: 1; scale: 1; }
+.wb-divider-v[data-restore] {
+  width: 17px; cursor: pointer;
+  box-shadow: inset 1px 0 0 var(--border-strong), inset -1px 0 0 var(--border-strong);
+}
+.wb-divider-h[data-restore] {
+  height: 17px; cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--border-strong), inset 0 -1px 0 var(--border-strong);
+}
+.wb-divider[data-restore]:hover,
+.wb-divider[data-restore]:focus-visible { background: var(--accent-soft); }
+.wb-divider[data-restore]:hover .wb-divider-chev,
+.wb-divider[data-restore]:focus-visible .wb-divider-chev { color: var(--accent); }
+/* Which way it opens: the hidden pane grows away from the edge it is pinned
+   to, so `left` opens rightwards and `results` opens upwards. */
+.wb-divider[data-restore="right"]   .wb-divider-chev { rotate: 180deg; }
+.wb-divider[data-restore="editor"]  .wb-divider-chev { rotate: 90deg; }
+.wb-divider[data-restore="results"] .wb-divider-chev { rotate: -90deg; }
+
+@media (max-width: 900px) { .wb-divider { display: none; } }
+
+/* ===========================================================================
+   Sign in — the first thing anyone sees
+   ===========================================================================
+   Full-bleed split: brand on the left, form on the right. The brand half is
+   the only place the gradient appears at this size; using it twice on one
+   screen would make both instances mean less. */
+
+.auth { max-width: none; margin: 0; padding: 0; }
+
+.auth-split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;          /* mobile browsers, where 100vh lies */
+}
+
+/* ---------------------------------------------------------------- brand --- */
+.auth-brand {
+  position: relative;
+  background: var(--brand-grad);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  padding: 56px 52px;
+  overflow: hidden;
+}
+/* Two soft lights over the gradient. A flat gradient at this size reads as a
+   wash; these give it somewhere to come from. */
+.auth-brand::before {
+  content: ""; position: absolute; inset: -20%;
+  background:
+    radial-gradient(42% 38% at 18% 12%, rgba(255,255,255,.22), transparent 70%),
+    radial-gradient(38% 34% at 88% 88%, rgba(255,255,255,.14), transparent 70%);
+  pointer-events: none;
+}
+.auth-brand-inner { position: relative; max-width: 520px; }
+
+.auth-logo { display: flex; align-items: center; gap: 11px; margin-bottom: 44px; }
+.auth-logo-mark {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.28);
+  display: grid; place-items: center;
+  font-weight: 760; font-size: 17px;
+  backdrop-filter: blur(6px);
+}
+.auth-logo-word { font-size: 19px; font-weight: 680; letter-spacing: -.02em; }
+
+.auth-headline { margin: 0 0 20px; color: #fff; max-width: 13ch; }
+.auth-lede {
+  margin: 0 0 30px; font-size: 16.5px; line-height: 1.6;
+  color: rgba(255,255,255,.84); max-width: 42ch;
+}
+
+.auth-points { list-style: none; margin: 0 0 40px; padding: 0; display: grid; gap: 13px; }
+.auth-points li {
+  display: flex; align-items: flex-start; gap: 11px;
+  font-size: 14.5px; color: rgba(255,255,255,.9);
+}
+.auth-tick {
+  flex: 0 0 auto; width: 19px; height: 19px; margin-top: 1px;
+  border-radius: 50%; background: rgba(255,255,255,.2);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.3);
+  position: relative;
+}
+.auth-tick::after {
+  content: ""; position: absolute; left: 6px; top: 4.5px;
+  width: 4px; height: 8px;
+  border: solid #fff; border-width: 0 1.8px 1.8px 0;
+  transform: rotate(42deg);
+}
+
+.auth-stats {
+  display: flex; gap: 34px;
+  padding-top: 26px; border-top: 1px solid rgba(255,255,255,.18);
+}
+.auth-stats div { display: flex; flex-direction: column; gap: 2px; }
+.auth-stats strong { font-size: 27px; font-weight: 720; letter-spacing: -.03em; }
+.auth-stats span {
+  font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em;
+  color: rgba(255,255,255,.62);
+}
+
+/* ----------------------------------------------------------------- form --- */
+.auth-form-side {
+  background: var(--surface);
+  display: grid; place-items: center;
+  padding: 48px 40px;
+}
+.auth-form-inner { width: 100%; max-width: 376px; }
+/* h2 is globally a small uppercase section label, which is right everywhere
+   except here, where this is the page's actual title. Reset what that rule
+   does rather than picking a different tag and losing the heading order. */
+.auth-title {
+  font-size: 26px; font-weight: 680; letter-spacing: -.025em;
+  margin: 0 0 4px; text-transform: none; color: var(--text);
+}
+.auth-sub { margin: 0 0 26px; }
+
+.btn-brand {
+  background: var(--brand-grad); border: 0; color: #fff;
+  font-weight: 620;
+  box-shadow: 0 2px 10px rgba(67, 56, 202, .28);
+  transition: transform var(--dur-quick) var(--ease-out),
+              box-shadow var(--dur-quick) var(--ease-out), filter var(--dur-quick) ease;
+}
+.btn-brand:hover { filter: brightness(1.07); box-shadow: 0 4px 16px rgba(67, 56, 202, .36); }
+.btn-brand:active { transform: translateY(1px); }
+
+.auth-dev-note { margin-top: 26px; font-size: 12.5px; }
+
+.auth-accounts {
+  margin-top: 12px; max-height: 268px; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.auth-account {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px; border-bottom: 1px solid var(--border);
+}
+.auth-account:last-child { border-bottom: 0; }
+.auth-avatar {
+  flex: 0 0 auto; width: 27px; height: 27px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent-ink);
+  display: grid; place-items: center; font-size: 12px; font-weight: 680;
+}
+.auth-account-who { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.auth-account-who strong { font-size: 13.5px; }
+.auth-account-email {
+  flex: 1 1 100%; font-size: 11px; color: var(--text-dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.auth-hint { font-size: 12.5px; margin-top: 18px; }
+
+/* ----------------------------------------------------------- arrival ----- */
+/* Staggered, and short. The point is that the page settles rather than snaps;
+   a long entrance on a sign-in screen is a page you are waiting for. */
+.auth-brand-inner > * { animation: auth-rise .5s var(--ease-move) both; }
+.auth-brand-inner > :nth-child(2) { animation-delay: .06s; }
+.auth-brand-inner > :nth-child(3) { animation-delay: .11s; }
+.auth-brand-inner > :nth-child(4) { animation-delay: .16s; }
+.auth-brand-inner > :nth-child(5) { animation-delay: .21s; }
+.auth-form-inner { animation: auth-rise .5s var(--ease-move) both; animation-delay: .08s; }
+@keyframes auth-rise { from { opacity: 0; transform: translateY(12px); } }
+
+@media (max-width: 920px) {
+  .auth-split { grid-template-columns: 1fr; min-height: 0; }
+  /* The brand panel becomes a header rather than disappearing — it is the
+     only thing identifying the product on a phone. */
+  .auth-brand { padding: 40px 28px; }
+  .auth-headline { font-size: 34px; }
+  .auth-lede { font-size: 15px; margin-bottom: 22px; }
+  .auth-points, .auth-stats { display: none; }
+  .auth-logo { margin-bottom: 26px; }
+  .auth-form-side { padding: 34px 24px 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-brand-inner > *, .auth-form-inner { animation: none; }
+}
+
+/* ===========================================================================
+   Batch cards — the record of a cohort, not a list row
+   =========================================================================== */
+
+/* The card is a record someone will open eight batches later, so it should
+   behave like something you can pick up. Only the border and shadow move;
+   lifting the card itself would drag the charts inside it out of alignment
+   with their own labels. */
+.batch-card {
+  transition: border-color var(--dur-quick) var(--ease-out),
+              box-shadow var(--dur-quick) var(--ease-out),
+              transform var(--dur-quick) var(--ease-out);
+}
+.batch-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+.batch-card h3 { font-size: 17.5px; letter-spacing: -.02em; }
+.batch-card h3 a { color: var(--text); text-decoration: none; }
+.batch-card:hover h3 a { color: var(--accent); }
+
+/* Cards and tiles arrive rather than appear. Short, and capped at a handful of
+   steps — a stagger long enough to notice is a page that feels slow. */
+.stats .stat,
+.batch-card { animation: tile-rise .42s var(--ease-move) both; }
+.stats .stat:nth-child(2) { animation-delay: .04s; }
+.stats .stat:nth-child(3) { animation-delay: .08s; }
+.stats .stat:nth-child(4) { animation-delay: .12s; }
+.batch-card { animation-delay: .1s; }
+@keyframes tile-rise { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stats .stat, .batch-card { animation: none; }
+  .batch-card:hover { transform: none; }
+}
+
+/* A date where a count usually sits — same tile, so it has to shrink to fit
+   without the row's baselines drifting apart. */
+.hero-stat .hero-stat-date { font-size: 19px; letter-spacing: -.02em; }
+
+/* ===========================================================================
+   Topics — a syllabus you can see yourself in
+   =========================================================================== */
+
+/* Screen-reader-only. The chip's state is carried by a coloured dot, and
+   colour is never an accessible channel on its own. */
+.vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+.topic-tally {
+  display: flex; align-items: baseline; gap: 7px;
+  color: var(--text-2); font-size: 13px;
+}
+.topic-tally strong { font-size: 25px; font-weight: 700; letter-spacing: -.03em; color: var(--text); }
+
+.topic-list {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+}
+/* Rows in one panel, not ten separate cards. Each topic carried a title, a
+   chip and a file path inside a full card, so the page was mostly padding and
+   you could see three topics at a time. */
+.topic-row {
+  display: flex; gap: 15px; padding: 15px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.topic-row:last-child { border-bottom: 0; }
+.topic-num {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px;
+  background: var(--surface-2); color: var(--text-dim);
+  display: grid; place-items: center; font-size: 12px; font-weight: 640;
+}
+.topic-body { min-width: 0; flex: 1 1 auto; }
+.topic-title { font-size: 15.5px; font-weight: 650; margin: 4px 0 0; letter-spacing: -.012em; }
+.topic-summary { margin: 5px 0 0; font-size: 13.5px; color: var(--text-2); }
+.topic-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.topic-file { font-size: 11.5px; color: var(--text-dim); margin: 9px 0 0; }
+
+.topic-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px 5px 9px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 13px; font-weight: 550; color: var(--text); text-decoration: none;
+  transition: border-color var(--dur-quick) ease, background var(--dur-quick) ease,
+              transform var(--dur-quick) var(--ease-out);
+}
+.topic-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.topic-chip-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong);
+}
+.topic-chip-solved { background: var(--pass-soft); border-color: transparent; color: var(--pass); }
+.topic-chip-solved .topic-chip-dot { background: var(--pass); }
+.topic-chip-tried  { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.topic-chip-tried .topic-chip-dot  { background: var(--warn); }
+
+@media (prefers-reduced-motion: reduce) { .topic-chip:hover { transform: none; } }
+
+/* The dev account list, folded away. Open it and it is the same list; closed,
+   the sign-in screen is just a sign-in screen. */
+.auth-accounts-wrap { margin-top: 12px; }
+.auth-accounts-toggle {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-2);
+  font-size: 13px; font-weight: 580; color: var(--text-2);
+  transition: border-color var(--dur-quick) ease, color var(--dur-quick) ease;
+}
+.auth-accounts-toggle::-webkit-details-marker { display: none; }
+.auth-accounts-toggle:hover { border-color: var(--accent); color: var(--text); }
+/* The disclosure arrow, drawn rather than inherited, so it turns with the
+   state instead of sitting wherever the browser puts its own. */
+.auth-accounts-toggle::before {
+  content: ""; flex: 0 0 auto;
+  width: 6px; height: 6px; margin-right: 2px;
+  border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+  rotate: -45deg; translate: 0 -1px;
+  transition: rotate var(--dur-quick) var(--ease-out);
+}
+details[open] > .auth-accounts-toggle::before { rotate: 45deg; translate: 0 -2px; }
+.auth-accounts-count {
+  margin-left: auto; font-variant-numeric: tabular-nums;
+  background: var(--surface-3); color: var(--text-dim);
+  border-radius: 999px; padding: 1px 8px; font-size: 11.5px;
+}
+.auth-accounts-wrap .auth-accounts { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-accounts-toggle::before { transition: none; }
+}
+
+/* Why a challenge has no test case, when it has none on purpose. Quiet —
+   it explains a deliberate state rather than reporting a problem. */
+.autograde-note {
+  margin: 2px 0 0; padding-left: 2px;
+  font-size: 12.5px; line-height: 1.45; color: var(--text-dim);
+}
+
+/* The standing card on an instructor's view of one trainee. Capped, because
+   the card was designed to fill a profile column and this page gives it the
+   whole width. */
+.trainee-standing { max-width: 760px; margin-bottom: 4px; }
+
+/* Status bar — HTML, so a corner radius is a radius and not whatever the
+   SVG viewBox stretch makes of it. See charts.status_bar for the history. */
+.ch-statusbar { display: flex; gap: 2px; height: 10px; width: 100%; }
+.ch-sb-seg {
+  flex-grow: 0; flex-shrink: 1;
+  border-radius: 3px;
+  /* A segment that exists should be visible. One attempt out of two hundred
+     is a real thing that happened, and rounding it away to nothing is the
+     same lie as drawing a bar for a count of zero. */
+  min-width: 4px;
+}
+
+/* ---------------------------------------------------------------------------
+   Instructor alerts — header bell and the list it opens.
+
+   The bell sits in the topbar next to the user chip and is rendered only for
+   an instructor. The badge is suppressed at zero (see base.html): a counter
+   permanently reading "0" is a thing people stop seeing, and the point of
+   this control is to be noticed on the one day it isn't zero.
+   --------------------------------------------------------------------------- */
+.bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 2px;
+  border-radius: 9px;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  transition: background var(--dur-quick) var(--ease-move),
+              color var(--dur-quick) var(--ease-move),
+              border-color var(--dur-quick) var(--ease-move);
+}
+.bell:hover { background: var(--c-track); color: var(--text); border-color: var(--border); }
+.bell-on { color: var(--accent); }
+
+.bell-count {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--c-crit);
+  color: #fff;
+  font: 650 11px/17px var(--sans);
+  text-align: center;
+  letter-spacing: 0;
+  /* The badge overlaps the bell outline, so it needs a ring in the topbar's
+     own colour to stay legible against the glyph underneath it. */
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* One entry per flagged submission. The whole row is the link — a small
+   "view" target at the end would be the only clickable part of something
+   that already reads as a button. */
+.alert-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+.alert-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur-quick) var(--ease-move),
+              transform var(--dur-quick) var(--ease-move),
+              box-shadow var(--dur-quick) var(--ease-move);
+}
+.alert-row:hover {
+  border-color: var(--border-strong);
+  transform: translateX(2px);
+  box-shadow: 0 2px 10px rgba(16, 24, 40, .06);
+}
+
+.alert-dot {
+  flex: 0 0 auto;
+  width: 8px; height: 8px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+.alert-new .alert-dot { background: var(--c-crit); }
+
+.alert-body { flex: 1 1 auto; min-width: 0; }
+.alert-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.alert-meta { margin-top: 3px; font-size: 12.5px; color: var(--text-dim); }
+.alert-go { flex: 0 0 auto; color: var(--text-dim); font-size: 20px; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bell, .alert-row { transition: none; }
+  .alert-row:hover { transform: none; }
+}

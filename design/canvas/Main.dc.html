@@ -1,0 +1,593 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #f4f5f7; color: #10131a; font-size: 15px; line-height: 1.6;
+           -webkit-font-smoothing: antialiased; }
+    a { color: #2a78d6; text-decoration: none; }
+    a:hover { color: #1f63b8; text-decoration: underline; }
+    button { font: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid #dde1e8; }
+    thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .055em;
+               color: #79818f; font-weight: 640; background: #f1f3f6; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="min-height: 100%; background: #f4f5f7;">
+
+  <!-- ============================ top bar ============================ -->
+  <div style="display: flex; align-items: center; gap: 6px; padding: 0 22px; height: 60px;
+              background: #ffffff; border-bottom: 1px solid #dde1e8;">
+    <div style="display: flex; align-items: center; gap: 9px; margin-right: 20px;
+                font-weight: 680; font-size: 16px; letter-spacing: -0.01em;">
+      <div style="width: 24px; height: 24px; border-radius: 7px;
+                  background: linear-gradient(135deg, #2a78d6, #7c5ce0); display: grid;
+                  place-items: center; color: #ffffff; font-size: 12px; font-weight: 700;">R</div>
+      Rounds
+    </div>
+    <div style="display: flex; gap: 3px;">
+      <span style="color: #1a5299; background: #e9f1fc; font-size: 14px; font-weight: 600;
+                   padding: 7px 12px; border-radius: 8px;">Batches</span>
+      <span style="color: #4b5563; font-size: 14px; font-weight: 500;
+                   padding: 7px 12px; border-radius: 8px;">Content</span>
+    </div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px;">
+      <div style="width: 28px; height: 28px; border-radius: 50%; background: #e8ebf0;
+                  color: #4b5563; display: grid; place-items: center; font-size: 11px;
+                  font-weight: 700;">DI</div>
+      <span style="color: #4b5563; font-weight: 500;">Demo Instructor</span>
+      <span style="background: #e9f1fc; color: #1a5299; padding: 3px 9px; border-radius: 999px;
+                   font-size: 11.5px; font-weight: 620;">instructor</span>
+    </div>
+  </div>
+
+  <div style="max-width: 1240px; margin: 0 auto; padding: 26px 22px 60px;">
+
+    <!-- ============================ page head ============================ -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;
+                gap: 20px; margin-bottom: 20px;">
+      <div>
+        <div style="font-size: 13px; color: #79818f; margin-bottom: 8px;">Batches ›
+          Batch 1 — Spring 2026</div>
+        <h1 style="font-size: 25px; margin: 0 0 5px; letter-spacing: -0.022em;
+                   font-weight: 660;">Batch 1 — Spring 2026</h1>
+        <p style="color: #4b5563; font-size: 14px; margin: 0;">12 trainees · 8 challenges ·
+          started 05 Aug 2026 · last submission 2 hours ago</p>
+      </div>
+      <button style="padding: 9px 16px; background: #ffffff; color: #10131a;
+                     border: 1px solid #c8cfd9; border-radius: 8px; font-weight: 600;
+                     font-size: 13px;">Archive</button>
+    </div>
+
+    <!-- ==================== needs attention =====================
+         The one genuinely new idea in this direction: three prompts
+         that answer "what do I do about tonight's session" before any
+         chart is read. Each states a fact and the action it implies. -->
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+                margin-bottom: 22px;">
+
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-left: 3px solid #d03b3b;
+                  border-radius: 12px; padding: 15px 17px;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <div style="display: flex; align-items: center; gap: 7px; font-size: 11.5px;
+                    font-weight: 640; text-transform: uppercase; letter-spacing: .055em;
+                    color: #c02626; margin-bottom: 8px;">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5L14.5 13.5H1.5L8 2.5z" stroke="currentColor" stroke-width="1.6"
+                  stroke-linejoin="round"/>
+            <path d="M8 6.5v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Re-teach this
+        </div>
+        <div style="font-size: 15px; font-weight: 620; letter-spacing: -0.01em;
+                    margin-bottom: 4px;">Class Average — 3 of 12 solved</div>
+        <p style="font-size: 13.5px; color: #4b5563; margin: 0;">The steepest drop in the
+          course. Topic 10 covers reading input — worth revisiting before assigning more.</p>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-left: 3px solid #fab219;
+                  border-radius: 12px; padding: 15px 17px;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <div style="display: flex; align-items: center; gap: 7px; font-size: 11.5px;
+                    font-weight: 640; text-transform: uppercase; letter-spacing: .055em;
+                    color: #8a5a00; margin-bottom: 8px;">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M1.8 13.5c0-2.3 1.9-3.8 4.2-3.8s4.2 1.5 4.2 3.8" stroke="currentColor"
+                  stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12.4 6.4v4M14.4 8.4h-4" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round"/>
+          </svg>
+          Falling behind
+        </div>
+        <div style="font-size: 15px; font-weight: 620; letter-spacing: -0.01em;
+                    margin-bottom: 6px;">4 trainees under a third</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <span style="background: #f1f3f6; border-radius: 999px; padding: 3px 10px;
+                       font-size: 12.5px; color: #4b5563;">Danish Butt · 1/8</span>
+          <span style="background: #f1f3f6; border-radius: 999px; padding: 3px 10px;
+                       font-size: 12.5px; color: #4b5563;">Iqra Nawaz · 2/8</span>
+          <span style="background: #f1f3f6; border-radius: 999px; padding: 3px 10px;
+                       font-size: 12.5px; color: #4b5563;">Faisal Raza · 2/8</span>
+          <span style="background: #f1f3f6; border-radius: 999px; padding: 3px 10px;
+                       font-size: 12.5px; color: #4b5563;">Noor Fatima · 3/8</span>
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-left: 3px solid #2a78d6;
+                  border-radius: 12px; padding: 15px 17px;
+                  box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+        <div style="display: flex; align-items: center; gap: 7px; font-size: 11.5px;
+                    font-weight: 640; text-transform: uppercase; letter-spacing: .055em;
+                    color: #1a5299; margin-bottom: 8px;">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 3.5h10M3 8h10M3 12.5h6" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round"/>
+          </svg>
+          Waiting on review
+        </div>
+        <div style="font-size: 15px; font-weight: 620; letter-spacing: -0.01em;
+                    margin-bottom: 4px;">6 submissions, no note yet</div>
+        <p style="font-size: 13.5px; color: #4b5563; margin: 0;">All passed automatically.
+          Three came in as a single paste — worth a look before the call.</p>
+      </div>
+    </div>
+
+    <!-- ============================ tabs ============================
+         The structural fix: everything that was one endless scroll now
+         sits behind four task-shaped tabs, so no view is longer than a
+         screen and a half. -->
+    <div style="display: flex; gap: 2px; border-bottom: 1px solid #dde1e8; margin-bottom: 20px;">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+        <button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}<span
+          style="{{ t.badgeStyle }}">{{ t.count }}</span></button>
+      </sc-for>
+    </div>
+
+    <!-- ======================== OVERVIEW TAB ======================== -->
+    <sc-if value="{{isOverview}}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px;
+                    align-items: start; margin-bottom: 16px;">
+
+          <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                      padding: 18px 20px;
+                      box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;
+                        margin-bottom: 14px;">
+              <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                         letter-spacing: -0.01em;">Cohort progress</h3>
+              <span style="font-size: 12.5px; color: #79818f;">Every trainee × every challenge</span>
+            </div>
+            <div style="display: flex; gap: 26px; align-items: center;">
+              <svg width="132" height="132" viewBox="0 0 132 132" role="img"
+                   aria-label="60 of 96 solved">
+                <circle cx="66" cy="66" r="55" fill="none" stroke="#eceff4" stroke-width="11"/>
+                <circle cx="66" cy="66" r="55" fill="none" stroke="#0ca30c" stroke-width="11"
+                        stroke-linecap="round" stroke-dasharray="214.26 131.32"
+                        transform="rotate(-90 66 66)"/>
+                <text x="66" y="64" text-anchor="middle"
+                      style="font: 660 26px system-ui; fill: #10131a; letter-spacing: -.03em;">60<tspan
+                      style="font-size: 14px; font-weight: 550; fill: #79818f;">/96</tspan></text>
+                <text x="66" y="84" text-anchor="middle"
+                      style="font: 600 10.5px system-ui; fill: #79818f; letter-spacing: .07em;">SOLVED</text>
+              </svg>
+              <div style="flex: 1 1 auto; min-width: 0;">
+                <svg width="100%" height="10" viewBox="0 0 100 10" preserveAspectRatio="none"
+                     role="img" aria-label="65 accepted, 52 failed of 117 attempts">
+                  <rect x="0" y="0" width="55.2" height="10" rx="2" fill="#0ca30c"/>
+                  <rect x="55.6" y="0" width="44.4" height="10" rx="2" fill="#d03b3b"/>
+                </svg>
+                <div style="display: flex; gap: 14px; margin-top: 12px;">
+                  <span style="display: inline-flex; align-items: center; gap: 6px;
+                               font-size: 12.5px; color: #4b5563;"><i style="width: 10px;
+                    height: 10px; border-radius: 3px; background: #0ca30c;
+                    display: inline-block;"></i>Accepted 65</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px;
+                               font-size: 12.5px; color: #4b5563;"><i style="width: 10px;
+                    height: 10px; border-radius: 3px; background: #d03b3b;
+                    display: inline-block;"></i>Failed 52</span>
+                </div>
+                <p style="font-size: 13px; color: #79818f; margin: 14px 0 0;">117 attempts in
+                  total — including the ones that didn't work, which is usually where the
+                  learning shows.</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                      padding: 18px 20px;
+                      box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;
+                        margin-bottom: 14px;">
+              <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                         letter-spacing: -0.01em;">Submissions</h3>
+              <span style="font-size: 12.5px; color: #79818f;">Last 14 days</span>
+            </div>
+            <svg width="100%" height="108" viewBox="0 0 100 100" preserveAspectRatio="none"
+                 role="img" aria-label="Submissions per day, peaking at 8 on 15 Aug">
+              <defs>
+                <linearGradient id="af" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2a78d6" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#2a78d6" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <polygon fill="url(#af)" points="0,100 0,66.3 7.7,10 15.4,21.3 23.1,21.3 30.8,43.8
+                       38.5,55 46.2,55 53.8,66.3 61.5,77.5 69.2,77.5 76.9,88.8 84.6,77.5
+                       92.3,88.8 100,88.8 100,100"/>
+              <polyline fill="none" stroke="#2a78d6" stroke-width="2"
+                        vector-effect="non-scaling-stroke" stroke-linejoin="round"
+                        stroke-linecap="round" points="0,66.3 7.7,10 15.4,21.3 23.1,21.3
+                        30.8,43.8 38.5,55 46.2,55 53.8,66.3 61.5,77.5 69.2,77.5 76.9,88.8
+                        84.6,77.5 92.3,88.8 100,88.8"/>
+            </svg>
+            <div style="display: flex; justify-content: space-between; align-items: baseline;
+                        font-size: 11.5px; color: #79818f; padding-top: 8px;
+                        border-top: 1px solid #dde1e8;">
+              <span>14 Aug</span>
+              <span style="color: #4b5563; font-weight: 560;">peak 8 · 15 Aug</span>
+              <span>27 Aug</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    padding: 18px 20px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;
+                      margin-bottom: 14px;">
+            <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                       letter-spacing: -0.01em;">Which challenges are hardest</h3>
+            <span style="font-size: 12.5px; color: #79818f;">% of the batch who solved it —
+              hardest first</span>
+          </div>
+          <sc-for list="{{difficulty}}" as="d" hint-placeholder-count="8">
+            <div style="display: grid; grid-template-columns: 210px 1fr 46px 44px;
+                        align-items: center; gap: 12px; padding: 4px 0;">
+              <span style="font-size: 12.5px; color: #4b5563;">{{ d.name }}</span>
+              <div style="height: 14px; background: #eceff4; border-radius: 3px;
+                          position: relative; overflow: hidden;">
+                <div style="{{ d.bar }}"></div>
+              </div>
+              <span style="font-size: 12.5px; font-weight: 620;
+                           font-variant-numeric: tabular-nums;">{{ d.pct }}</span>
+              <span style="font-size: 11.5px; color: #79818f;">{{ d.count }}</span>
+            </div>
+          </sc-for>
+          <p style="font-size: 12.5px; color: #79818f; margin: 14px 0 0;">A challenge near the
+            top usually means the <em>lesson before it</em> needs another pass, not that the
+            trainees need one.</p>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ======================== TRAINEES TAB ======================== -->
+    <sc-if value="{{isTrainees}}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    overflow: hidden; margin-bottom: 16px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 30px;"></th>
+                <th>Trainee</th>
+                <th class="num">Solved</th>
+                <th style="min-width: 150px;">Progress</th>
+                <th class="num">Attempts</th>
+                <th class="num">Last seen</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{roster}}" as="r" hint-placeholder-count="12">
+                <tr>
+                  <td style="color: #79818f; font-size: 12px;">{{ r.rank }}</td>
+                  <td>
+                    <a href="#" style="font-weight: 620;">{{ r.name }}</a>
+                    <div style="color: #79818f; font-size: 11.5px;">{{ r.email }}</div>
+                  </td>
+                  <td class="num">{{ r.solved }}<span style="color: #79818f;">/8</span></td>
+                  <td>
+                    <div style="height: 7px; background: #eceff4; border-radius: 999px;
+                                overflow: hidden;">
+                      <div style="{{ r.bar }}"></div>
+                    </div>
+                  </td>
+                  <td class="num">{{ r.attempts }}</td>
+                  <td class="num" style="color: #79818f; font-size: 13px;">{{ r.seen }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 style="font-size: 13px; margin: 24px 0 12px; font-weight: 640;
+                   text-transform: uppercase; letter-spacing: .07em; color: #79818f;">Results grid</h2>
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    overflow-x: auto; padding: 14px 16px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <sc-for list="{{heatRows}}" as="row" hint-placeholder-count="12">
+            <div style="display: grid; grid-template-columns: 150px repeat(8, 1fr);
+                        gap: 4px; align-items: center; margin-bottom: 4px;">
+              <span style="font-size: 13px; color: #10131a;">{{ row.name }}</span>
+              <sc-for list="{{row.cells}}" as="c" hint-placeholder-count="8">
+                <div style="{{ c.style }}">{{ c.label }}</div>
+              </sc-for>
+            </div>
+          </sc-for>
+          <div style="display: flex; justify-content: flex-end; align-items: center; gap: 7px;
+                      font-size: 12px; color: #79818f; margin-top: 12px;">
+            <span>0</span>
+            <span style="width: 26px; height: 14px; border-radius: 4px; background: #eceff4;
+                         border: 1px solid #c8cfd9;"></span>
+            <span style="width: 26px; height: 14px; border-radius: 4px; background: #b7d3f6;"></span>
+            <span style="width: 26px; height: 14px; border-radius: 4px; background: #86b6ef;"></span>
+            <span style="width: 26px; height: 14px; border-radius: 4px; background: #3987e5;"></span>
+            <span style="width: 26px; height: 14px; border-radius: 4px; background: #1c5cab;"></span>
+            <span>100</span>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ======================= CHALLENGES TAB ======================= -->
+    <sc-if value="{{isChallenges}}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+                    align-items: start; margin-bottom: 16px;">
+          <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                      padding: 18px 20px;
+                      box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+            <h3 style="font-size: 15px; margin: 0 0 14px; font-weight: 620;
+                       letter-spacing: -0.01em;">Score spread</h3>
+            <div style="display: flex; align-items: flex-end; gap: 8px; height: 132px;">
+              <sc-for list="{{spread}}" as="s" hint-placeholder-count="5">
+                <div style="flex: 1 1 0; display: flex; flex-direction: column; height: 100%;">
+                  <div style="font-size: 12px; font-weight: 640; text-align: center;
+                              height: 17px; font-variant-numeric: tabular-nums;">{{ s.value }}</div>
+                  <div style="flex: 1 1 auto; display: flex; align-items: flex-end;
+                              border-bottom: 1px solid #c8cfd9;">
+                    <div style="{{ s.bar }}"></div>
+                  </div>
+                  <div style="font-size: 11.5px; color: #79818f; text-align: center;
+                              padding-top: 7px;">{{ s.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                      padding: 18px 20px;
+                      box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;
+                        margin-bottom: 14px;">
+              <h3 style="font-size: 15px; margin: 0; font-weight: 620;
+                         letter-spacing: -0.01em;">Attempts before solving</h3>
+              <span style="font-size: 12.5px; color: #79818f;">Solved only</span>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 8px; height: 132px;">
+              <sc-for list="{{attemptBuckets}}" as="s" hint-placeholder-count="5">
+                <div style="flex: 1 1 0; display: flex; flex-direction: column; height: 100%;">
+                  <div style="font-size: 12px; font-weight: 640; text-align: center;
+                              height: 17px; font-variant-numeric: tabular-nums;">{{ s.value }}</div>
+                  <div style="flex: 1 1 auto; display: flex; align-items: flex-end;
+                              border-bottom: 1px solid #c8cfd9;">
+                    <div style="{{ s.bar }}"></div>
+                  </div>
+                  <div style="font-size: 11.5px; color: #79818f; text-align: center;
+                              padding-top: 7px;">{{ s.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    overflow: hidden;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 34px;">#</th>
+                <th>Challenge</th>
+                <th>Topic</th>
+                <th class="num">Solved by</th>
+                <th class="num">Median tries</th>
+                <th style="width: 1%;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{challengeRows}}" as="c" hint-placeholder-count="8">
+                <tr>
+                  <td style="color: #79818f; font-size: 12px;">{{ c.no }}</td>
+                  <td><a href="#" style="font-weight: 620;">{{ c.title }}</a></td>
+                  <td style="color: #79818f;">{{ c.topic }}</td>
+                  <td class="num">{{ c.solved }}</td>
+                  <td class="num">{{ c.tries }}</td>
+                  <td><button style="background: none; border: none; color: #2a78d6;
+                                     font-size: 12.5px; font-weight: 500; padding: 0;">Remove</button></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ========================= MANAGE TAB ========================= -->
+    <sc-if value="{{isManage}}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    padding: 18px 20px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <h3 style="font-size: 15px; margin: 0 0 14px; font-weight: 620;
+                     letter-spacing: -0.01em;">Add trainees</h3>
+          <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">One
+            per line <span style="font-weight: 400; color: #79818f;">— Full Name,
+            email@example.com</span></label>
+          <textarea rows="6" style="width: 100%; padding: 10px 12px; background: #f4f5f7;
+                    color: #10131a; border: 1px solid #c8cfd9; border-radius: 8px;
+                    font: inherit; resize: vertical;"
+                    placeholder="Ali Khan, ali@example.com"></textarea>
+          <p style="font-size: 12.5px; color: #79818f; margin: 9px 0 0;">Accounts are created
+            with a temporary password shown once on the next screen. Anyone who already has an
+            account is enrolled rather than duplicated.</p>
+          <button style="margin-top: 13px; padding: 9px 16px; background: #2a78d6;
+                         color: #ffffff; border: none; border-radius: 8px;
+                         font-weight: 600;">Add to batch</button>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px;
+                    padding: 18px 20px;
+                    box-shadow: 0 1px 2px rgba(16,19,26,.05), 0 2px 8px rgba(16,19,26,.04);">
+          <h3 style="font-size: 15px; margin: 0 0 6px; font-weight: 620;
+                     letter-spacing: -0.01em;">Assign a challenge</h3>
+          <p style="font-size: 13px; color: #79818f; margin: 0 0 14px;">Only assigned challenges
+            are visible to this batch — that's what keeps the no-forward-references rule true
+            per cohort.</p>
+          <select style="width: 100%; padding: 10px 12px; background: #f4f5f7; color: #10131a;
+                         border: 1px solid #c8cfd9; border-radius: 8px; font: inherit;">
+            <option>11 — Strings deep dive</option>
+          </select>
+          <button style="margin-top: 13px; padding: 6px 12px; background: #2a78d6;
+                         color: #ffffff; border: none; border-radius: 8px; font-weight: 600;
+                         font-size: 13px;">Assign</button>
+          <div style="height: 1px; background: #dde1e8; margin: 20px 0 14px;"></div>
+          <h3 style="font-size: 15px; margin: 0 0 10px; font-weight: 620;
+                     letter-spacing: -0.01em;">Danger zone</h3>
+          <button style="padding: 9px 16px; background: #ffffff; color: #c02626;
+                         border: 1px solid #c8cfd9; border-radius: 8px; font-weight: 600;
+                         font-size: 13px;">Archive this batch</button>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Layout"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (this.state && this.state.tab) || 'overview';
+    const pick = (id) => () => this.setState({ tab: id });
+
+    const tabBase = 'padding:10px 16px;border:0;background:none;font-size:14px;' +
+      'border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;' +
+      'align-items:center;gap:7px;';
+    const on = tabBase + 'color:#1a5299;font-weight:620;border-bottom-color:#2a78d6;';
+    const off = tabBase + 'color:#4b5563;font-weight:500;';
+    const badge = (active) => 'background:' + (active ? '#e9f1fc' : '#f1f3f6') +
+      ';color:' + (active ? '#1a5299' : '#79818f') +
+      ';border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:620;';
+
+    const tabs = [
+      { id: 'overview',   label: 'Overview',   count: '' },
+      { id: 'trainees',   label: 'Trainees',   count: '12' },
+      { id: 'challenges', label: 'Challenges', count: '8' },
+      { id: 'manage',     label: 'Manage',     count: '' },
+    ].map((t) => ({
+      label: t.label,
+      count: t.count,
+      style: tab === t.id ? on : off,
+      badgeStyle: t.count ? badge(tab === t.id) : 'display:none;',
+      pick: pick(t.id),
+    }));
+
+    // Colour is assigned by the job it does: these are STATUS steps
+    // (reserved, never reused as a series colour), and every bar carries
+    // its value as a direct label so colour is never the only channel.
+    const statusFor = (p) => (p >= 80 ? '#0ca30c' : p >= 40 ? '#fab219' : '#d03b3b');
+    const hbar = (p) => 'height:14px;border-radius:3px;width:' + p + '%;background:' +
+      statusFor(p) + ';';
+
+    const difficulty = [
+      ['Class Average', 25, '3/12'], ['Two Sum, the Right Way', 50, '6/12'],
+      ['Grade & Fee Classifier', 58, '7/12'], ['Small Utility Library', 58, '7/12'],
+      ['Class Roster Cleanup', 67, '8/12'], ['Manual Statistics', 67, '8/12'],
+      ['Order Eligibility Flags', 83, '10/12'], ['Grocery Bill Receipt', 92, '11/12'],
+    ].map(([name, pct, count]) => ({ name, pct: pct + '%', count, bar: hbar(pct) }));
+
+    const people = [
+      ['Ayesha Malik', 8, 11, '2h ago'], ['Bilal Hussain', 8, 13, '5h ago'],
+      ['Sara Ahmed', 8, 11, '1d ago'], ['Ali Khan', 7, 12, '1d ago'],
+      ['Zara Sheikh', 7, 12, '2d ago'], ['Hamza Iqbal', 6, 13, '2d ago'],
+      ['Maryam Javed', 4, 9, '4d ago'], ['Usman Tariq', 4, 9, '3d ago'],
+      ['Noor Fatima', 3, 10, '5d ago'], ['Faisal Raza', 2, 7, '6d ago'],
+      ['Iqra Nawaz', 2, 4, '8d ago'], ['Danish Butt', 1, 6, '9d ago'],
+    ];
+
+    const roster = people.map(([name, solved, attempts, seen], i) => {
+      const pct = Math.round((solved / 8) * 100);
+      return {
+        rank: i + 1, name, solved, attempts, seen,
+        email: name.split(' ')[0].toLowerCase() + '@example.com',
+        bar: 'height:7px;border-radius:999px;width:' + pct + '%;background:' + statusFor(pct) + ';',
+      };
+    });
+
+    // Score heat uses an ORDINAL blue ramp — one hue, light to dark. The
+    // lightest step still clears the surface, and an attempted-but-zero cell
+    // gets a ring so it can't be mistaken for one nobody opened.
+    const ramp = ['#eceff4', '#b7d3f6', '#86b6ef', '#3987e5', '#1c5cab'];
+    const cellBase = 'border-radius:5px;padding:7px 2px;font-size:11.5px;font-weight:650;' +
+      'text-align:center;font-variant-numeric:tabular-nums;';
+    const heatRows = people.map(([name, solved]) => ({
+      name,
+      cells: Array.from({ length: 8 }, (_, c) => {
+        if (c < solved) {
+          return { label: '100', style: cellBase + 'background:' + ramp[4] + ';color:#ffffff;' };
+        }
+        if (c === solved) {
+          return { label: '0', style: cellBase + 'background:' + ramp[0] +
+            ';color:#10131a;box-shadow:inset 0 0 0 1px #c8cfd9;' };
+        }
+        return { label: '·', style: cellBase + 'color:#79818f;opacity:.4;' };
+      }),
+    }));
+
+    const col = (v, top, colour) => 'width:100%;border-radius:3px 3px 0 0;height:' +
+      Math.max((v / top) * 100, 1.2) + '%;background:' + colour + ';';
+
+    const spread = [['0', 13, '#d03b3b'], ['1-49', 0, '#d03b3b'], ['50-79', 0, '#fab219'],
+      ['80-99', 0, '#fab219'], ['100', 60, '#0ca30c']]
+      .map(([label, value, c]) => ({ label, value: value || '', bar: col(value, 60, c) }));
+
+    const attemptBuckets = [['1', 32, '#0ca30c'], ['2', 21, '#0ca30c'], ['3', 7, '#fab219'],
+      ['4', 0, '#fab219'], ['5+', 0, '#d03b3b']]
+      .map(([label, value, c]) => ({ label, value: value || '', bar: col(value, 32, c) }));
+
+    const challengeRows = [
+      ['01', 'Grocery Bill Receipt', 'Variables & Data Types', '11/12', '1'],
+      ['02', 'Order Eligibility Flags', 'Operators', '10/12', '1'],
+      ['03', 'Class Roster Cleanup', 'Lists', '8/12', '2'],
+      ['05', 'Grade & Fee Classifier', 'Conditionals', '7/12', '2'],
+      ['06', 'Manual Statistics', 'Loops', '8/12', '2'],
+      ['07', 'Small Utility Library', 'Functions', '7/12', '2'],
+      ['09', 'Two Sum, the Right Way', 'Nested Loops', '6/12', '3'],
+      ['10', 'Class Average', 'Input & Output', '3/12', '3'],
+    ].map(([no, title, topic, solved, tries]) => ({ no, title, topic, solved, tries }));
+
+    return {
+      tabs,
+      isOverview: tab === 'overview',
+      isTrainees: tab === 'trainees',
+      isChallenges: tab === 'challenges',
+      isManage: tab === 'manage',
+      difficulty, roster, heatRows, spread, attemptBuckets, challengeRows,
+    };
+  }
+}
+</script>
+</body>
+</html>

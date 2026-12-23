@@ -1,0 +1,38 @@
+{
+  "pages": [
+    { "id": "page-1", "name": "Option B — Cockpit" },
+    { "id": "page-2", "name": "Tabs — all four views" },
+    { "id": "page-3", "name": "Option A — Triage first" }
+  ],
+  "artboards": [
+    { "file": "CockpitCohort.dc.html", "page": "page-1", "x": 0, "y": 0, "w": 1440, "h": 1000,
+      "title": "Cockpit — nobody selected (cohort view)" },
+    { "file": "Cockpit.dc.html", "page": "page-1", "x": 1560, "y": 0, "w": 1440, "h": 1000,
+      "title": "Cockpit — one trainee selected" },
+
+    { "file": "Main.dc.html", "page": "page-2", "x": 0, "y": 0, "w": 1440, "h": 1180,
+      "title": "Tabs — Overview (tabs are clickable here)", "is_interactive": true },
+    { "file": "TabsTrainees.dc.html", "page": "page-2", "x": 1560, "y": 0, "w": 1440, "h": 1080,
+      "title": "Tabs — Trainees" },
+    { "file": "TabsChallenges.dc.html", "page": "page-2", "x": 3120, "y": 0, "w": 1440, "h": 800,
+      "title": "Tabs — Challenges" },
+    { "file": "TabsManage.dc.html", "page": "page-2", "x": 4680, "y": 0, "w": 1440, "h": 700,
+      "title": "Tabs — Manage" },
+
+    { "file": "TriageFirst.dc.html", "page": "page-3", "x": 0, "y": 0, "w": 1440, "h": 1000,
+      "title": "Option A — Triage first" }
+  ],
+  "annotations": [
+    { "id": "cockpit-lead", "page": "page-1", "x": 0, "y": -240, "w": 500,
+      "text": "OPTION B — Two-pane cockpit  ← you preferred this\n\nBuilt around the fact that your real unit of work is a person. The roster never leaves the screen; the right pane is whatever you clicked.\n\nBoth states are here now. The left one answers the tradeoff I raised last time — the cohort charts DO have a home: they fill the right pane whenever nobody is selected. So you lose nothing at the cohort level and gain a person view that never scrolls away." },
+    { "id": "cockpit-open", "page": "page-1", "x": 1560, "y": -240, "w": 500,
+      "text": "Still open in this direction:\n\n1. The 12×8 results grid has no comfortable home — the right pane is ~1100px and the grid wants more. Options: put it behind a \"Grid\" toggle above the right pane, or accept horizontal scroll.\n\n2. At 24 challenges the per-person table gets long. Probably fine — it's a list, not a matrix.\n\n3. The roster needs a sort/filter control once you have several cohorts' worth of habits." },
+    { "id": "tabs-lead", "page": "page-2", "x": 0, "y": -200, "w": 500,
+      "text": "TABS DIRECTION — all four views laid out\n\nYou could only see Overview before, because the other three were behind clicks. Each tab is now its own artboard so you can read them side by side.\n\nThe first artboard is still live — its tabs do switch if you click them." },
+    { "id": "tabs-verdict", "page": "page-2", "x": 3120, "y": -200, "w": 500,
+      "text": "Seeing them together makes your point for you: four tabs is four places to look, and the two you'd use most (a person, and the grid) end up in the same tab competing for room.\n\nThe part worth keeping regardless of direction is the \"needs attention\" strip on the Overview artboard — the three prompts above the fold. That idea is independent of tabs." },
+    { "id": "triage-note", "page": "page-3", "x": 0, "y": -200, "w": 500,
+      "text": "OPTION A — Triage first\n\nKept for reference. The most opinionated: one panel answers \"what do I do about the next session\" in three sentences with names in them, and every chart collapses behind a disclosure.\n\nTradeoff: you asked for charts and this hides them by default." }
+  ],
+  "launch": { "view": "canvas", "page": "page-1" }
+}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "macros.html" import heat_class %}
+{% block title %}{{ batch.name }}{% endblock %}
+{% block body %}
+
+<div class="breadcrumb"><a href="/admin">Batches</a> › {{ batch.name }}</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ batch.name }}
+      {% if batch.is_archived %}<span class="pill pill-muted">archived</span>{% endif %}
+    </h1>
+    <p class="sub" style="margin:0">
+      {{ trainees|length }} trainee{{ '' if trainees|length == 1 else 's' }}
+      · {{ challenges|length }} challenge{{ '' if challenges|length == 1 else 's' }}
+      · {{ solved_total }} of {{ possible_total }} solved
+      {% if batch.starts_on %}· started {{ batch.starts_on|date }}{% endif %}
+    </p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="?view=manage">Manage batch</a>
+</div>
+
+{% if batch.is_archived %}
+  <div class="notice notice-info">
+    This batch is archived — everything stays readable, but trainees can't submit to it.
+  </div>
+{% endif %}
+
+{# ====================== ATTENTION STRIP ======================
+   Three prompts that answer "what do I do about the next session" before
+   any chart is read. Each is only rendered when it has something real to
+   say — a healthy cohort shows a quiet strip, not manufactured concern. #}
+{% if attention.any %}
+<div class="attn">
+  {% if attention.hardest %}
+    <div class="attn-card attn-crit">
+      <div class="attn-head">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2.5L14.5 13.5H1.5L8 2.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8 6.5v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Re-teach this
+      </div>
+      <div class="attn-title">
+        {{ attention.hardest.challenge.title }} — {{ attention.hardest.note }} solved
+      </div>
+      <p class="attn-body">
+        The steepest drop in the course. Topic
+        {{ "%02d"|format(attention.hardest.challenge.topic.number) }} —
+        {{ attention.hardest.challenge.topic.title }} is worth revisiting before
+        assigning more.
+      </p>
+    </div>
+  {% endif %}
+
+  {% if attention.behind %}
+    <div class="attn-card attn-warn">
+      <div class="attn-head">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="6" cy="5" r="2.6" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M1.8 13.5c0-2.3 1.9-3.8 4.2-3.8s4.2 1.5 4.2 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M12.4 6.4v4M14.4 8.4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Falling behind
+      </div>
+      <div class="attn-title">
+        {{ attention.behind_total }} trainee{{ '' if attention.behind_total == 1 else 's' }}
+        behind and quiet
+      </div>
+      <div class="row" style="gap:6px;margin-top:6px">
+        {% for b in attention.behind %}
+          <a class="chip" href="?trainee={{ b.user.id }}">
+            {{ b.user.full_name }}
+            <span class="muted">{{ b.solved }}/{{ challenges|length }}{% if b.never %} · never{% elif b.days %} · {{ b.days }}d{% endif %}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if attention.unreviewed %}
+    <div class="attn-card attn-info">
+      <div class="attn-head">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 3.5h10M3 8h10M3 12.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Waiting on review
+      </div>
+      <div class="attn-title">
+        {{ attention.unreviewed }} passing submission{{ '' if attention.unreviewed == 1 else 's' }},
+        no note yet
+      </div>
+      <p class="attn-body">
+        Auto-grading says they work. A note is where you say whether they're any good.
+      </p>
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{# ====================== COCKPIT ====================== #}
+{% if is_setup %}
+<div class="cockpit">
+
+  {# ------------------------- roster rail ------------------------- #}
+  <aside class="rail">
+    <div class="rail-head">
+      <a class="rail-link {{ 'on' if view == 'overview' }}" href="?">Overview</a>
+      <a class="rail-link {{ 'on' if view == 'grid' }}" href="?view=grid">Results grid</a>
+    </div>
+    <div class="rail-label">
+      <span>Trainees</span><span class="muted">by progress</span>
+    </div>
+    {% for r in roster %}
+      <a class="rail-row {{ 'on' if selected and selected.id == r.user.id }}"
+         href="?trainee={{ r.user.id }}">
+        <div class="row" style="gap:10px;flex-wrap:nowrap">
+          <span class="avatar avatar-sm">{{ r.user.full_name.split()[0][0] }}{{ r.user.full_name.split()[-1][0] if r.user.full_name.split()|length > 1 else '' }}</span>
+          <span class="grow" style="font-size:13.5px;font-weight:550">{{ r.user.full_name }}</span>
+          <span class="muted num-tab" style="font-size:12.5px">{{ r.solved }}/{{ challenges|length }}</span>
+        </div>
+        <div class="bar {{ 'crit' if r.percent < 40 else 'warn' if r.percent < 80 else '' }}"
+             style="margin-top:8px;height:5px">
+          <span style="width:{{ r.percent }}%"></span>
+        </div>
+      </a>
+    {% endfor %}
+  </aside>
+
+  {# ------------------------- right pane ------------------------- #}
+  <section>
+    {% if view == 'trainee' %}
+      {% include "admin/_pane_trainee.html" %}
+    {% elif view == 'grid' %}
+      {% include "admin/_pane_grid.html" %}
+    {% elif view == 'manage' %}
+      {% include "admin/_pane_manage.html" %}
+    {% else %}
+      {% include "admin/_pane_overview.html" %}
+    {% endif %}
+  </section>
+</div>
+
+{% else %}
+  {% include "admin/_setup.html" %}
+{% endif %}
+{% endblock %}

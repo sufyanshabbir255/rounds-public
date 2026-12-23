@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block body %}
+
+<div class="page-head">
+  <div>
+    <h1>Alerts</h1>
+    <p class="sub" style="margin:0">
+      Trainees who left the page repeatedly during an assessment.
+    </p>
+  </div>
+  {% if alerts %}
+    <div class="topic-tally">
+      <strong class="tnum">{{ alerts|length }}</strong><span>to review</span>
+    </div>
+  {% endif %}
+</div>
+
+{% if alerts %}
+  <div class="notice notice-info">
+    <strong>These are observations, not verdicts.</strong>
+    The editor knows a trainee left the page. It never knows where they went,
+    and a second screen or a phone triggers none of it. Nothing here has
+    affected anyone's score — open the submission and read it before drawing
+    a conclusion.
+  </div>
+
+  <div class="alert-list">
+    {% for a in alerts %}
+      <a class="alert-row {{ 'alert-new' if a.is_new }}"
+         href="/submission/{{ a.submission.id }}">
+        <span class="alert-dot" aria-hidden="true"></span>
+        <div class="alert-body">
+          <div class="alert-top">
+            <strong>{{ a.trainee.full_name }}</strong>
+            <span class="muted">left the page {{ a.focus_losses }} times</span>
+            {% if a.is_new %}<span class="pill pill-fail">New</span>{% endif %}
+          </div>
+          <div class="alert-meta">
+            {{ a.challenge.title }}
+            {% if a.batch %}· {{ a.batch.name }}{% endif %}
+            · {{ a.when|dt }}
+            {% if a.longest_away_seconds %}
+              · longest absence {{ a.longest_away }}
+            {% endif %}
+          </div>
+        </div>
+        <span class="alert-go" aria-hidden="true">›</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <p class="muted" style="font-size:12.5px;margin:14px 0 0">
+    Only assessment-mode challenges raise an alert. Leaving the page during
+    ordinary homework isn't counted against anyone — reading the lesson in
+    another tab is what the course asks for.
+  </p>
+{% else %}
+  <div class="empty">
+    <p><strong>Nothing flagged.</strong></p>
+    <p class="muted">
+      An alert appears when a trainee leaves the page repeatedly during a
+      challenge you've put into assessment mode. No assessment is running, or
+      nobody has tripped the limit.
+    </p>
+  </div>
+{% endif %}
+{% endblock %}

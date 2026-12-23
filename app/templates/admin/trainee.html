@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ target.full_name }}{% endblock %}
+{% block body %}
+<div class="breadcrumb"><a href="/admin">Batches</a> › {{ target.full_name }}</div>
+<h1>{{ target.full_name }}</h1>
+<p class="sub">
+  <span class="mono">{{ target.email }}</span>
+  · joined {{ target.created_at|date }}
+  · last signed in {{ target.last_login_at|dt }}
+</p>
+
+{# Where they stand, before the log of how they got there. The same card the
+   trainee sees on their own profile, from the same helper — so the two sides
+   of the conversation are reading one set of numbers, not two. #}
+{% if perf %}
+  <div class="trainee-standing">
+    {% with tier_heading = 'Standing',
+            tier_hint = perf_batch.name if perf_batch else '',
+            is_self = false %}
+      {% include "_tier_card.html" %}
+    {% endwith %}
+  </div>
+{% endif %}
+
+<h2>Batches</h2>
+<div class="row">
+  {% for e in enrolments %}
+    <a class="btn btn-ghost btn-sm" href="/admin/batch/{{ e.batch.slug }}">
+      {{ e.batch.name }}{% if e.batch.is_archived %} (archived){% endif %}
+    </a>
+  {% else %}
+    <p class="muted">Not enrolled in any batch.</p>
+  {% endfor %}
+</div>
+
+<h2>Every submission</h2>
+<p class="muted" style="font-size:13px;margin-top:-6px">
+  Full history, newest first — including the failed attempts, which is usually
+  where you see how they actually got there.
+</p>
+{% if submissions %}
+  <div class="card" style="padding:0">
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>When</th><th>Challenge</th><th>Batch</th><th>Result</th><th class="num">Tests</th><th class="num">Score</th></tr></thead>
+    <tbody>
+    {% for s in submissions %}
+      <tr>
+        <td class="nowrap"><a href="/submission/{{ s.id }}">{{ s.created_at|dt }}</a></td>
+        <td>{{ s.challenge.title }}{% if s.is_best %} <span class="pill pill-muted">best</span>{% endif %}</td>
+        <td class="muted">{{ s.batch.name }}</td>
+        <td><span class="pill pill-{{ s.status|status_class }}">{{ s.status|status_label }}</span></td>
+        <td class="num">{{ s.tests_passed }}/{{ s.tests_total }}</td>
+        <td class="num">{{ s.score_percent }}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  </div>
+{% else %}
+  <div class="empty">No submissions yet.</div>
+{% endif %}
+{% endblock %}

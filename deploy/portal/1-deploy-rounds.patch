@@ -1,0 +1,278 @@
+diff --git a/IAC/k8s/rounds/deployment.yaml b/IAC/k8s/rounds/deployment.yaml
+new file mode 100644
+index 0000000..062bbc8
+--- /dev/null
++++ b/IAC/k8s/rounds/deployment.yaml
+@@ -0,0 +1,115 @@
++# Rounds — the Coding Clinic. Served by the portal's nginx at /coding/.
++#
++# Applied ONCE by hand (the deploy pipeline never touches manifests); after that,
++# scripts/deploy/deploy-rounds.sh only changes the image. Needs rounds-secret — see
++# services/rounds/deploy/portal/README.md.
++apiVersion: apps/v1
++kind: Deployment
++metadata:
++  name: rounds
++  namespace: itc-training
++  labels:
++    app: rounds
++spec:
++  replicas: 1
++  # Bring the new pod up and wait for it to be ready BEFORE removing the old one, so a
++  # deploy that cannot reach the database fails without an outage.
++  strategy:
++    type: RollingUpdate
++    rollingUpdate:
++      maxUnavailable: 0
++      maxSurge: 1
++  selector:
++    matchLabels:
++      app: rounds
++  template:
++    metadata:
++      labels:
++        app: rounds
++    spec:
++      # Rounds never calls the Kubernetes API. Not mounting a token means a compromised
++      # pod has no cluster credentials to use.
++      automountServiceAccountToken: false
++      securityContext:
++        runAsNonRoot: true
++        runAsUser: 10001
++        seccompProfile:
++          type: RuntimeDefault
++      containers:
++        - name: rounds
++          image: localhost:5000/rounds:latest     # deploy-rounds.sh sets a unique tag
++          ports:
++            - containerPort: 8000
++          env:
++            - name: ENVIRONMENT
++              value: "prod"
++            - name: BASE_PATH
++              value: "/coding"
++            # No safe place to run submissions on this cluster yet: grading is OFF, and
++            # submissions are saved and marked "not graded". Change only once a sandbox
++            # has been chosen and deploy/attack_sandbox.py passes against it.
++            - name: SANDBOX_BACKEND
++              value: "disabled"
++            - name: DEV_LOGIN_ANY_PASSWORD
++              value: "false"
++            - name: PORTAL_API_BASE
++              value: "http://exec-server.itc-training.svc.cluster.local:8891"
++            # cdm deliberately absent — see services/rounds/docs/portal-handoff.md.
++            - name: PORTAL_ROLE_MAP
++              value: "admin:admin,sme:admin,consultant:trainee"
++            - name: SECRET_KEY
++              valueFrom:
++                secretKeyRef:
++                  name: rounds-secret
++                  key: secret-key
++            - name: DATABASE_URL
++              valueFrom:
++                secretKeyRef:
++                  name: rounds-secret
++                  key: database-url
++            # The portal's own signing secret, read from exec-server's Secret rather than
++            # copied — one value, so the two can never drift apart.
++            - name: PORTAL_JWT_SECRET
++              valueFrom:
++                secretKeyRef:
++                  name: exec-server-secret
++                  key: jwt-secret
++          securityContext:
++            allowPrivilegeEscalation: false
++            readOnlyRootFilesystem: true
++            capabilities:
++              drop: ["ALL"]
++          volumeMounts:
++            - name: tmp
++              mountPath: /tmp
++          resources:
++            requests:
++              cpu: 50m
++              memory: 128Mi
++            limits:
++              cpu: 500m
++              memory: 384Mi
++          # Startup runs the schema migration (under a database lock, so replicas
++          # queue rather than race). Give it time before liveness starts counting.
++          startupProbe:
++            httpGet:
++              path: /health
++              port: 8000
++            periodSeconds: 5
++            failureThreshold: 36
++          # Liveness never touches the database, so a Postgres blip cannot make
++          # Kubernetes restart the pod. Readiness does, and only pulls it from rotation.
++          livenessProbe:
++            httpGet:
++              path: /health
++              port: 8000
++            periodSeconds: 30
++          readinessProbe:
++            httpGet:
++              path: /health/ready
++              port: 8000
++            periodSeconds: 10
++      volumes:
++        - name: tmp
++          emptyDir:
++            sizeLimit: 64Mi
+diff --git a/IAC/k8s/rounds/service.yaml b/IAC/k8s/rounds/service.yaml
+new file mode 100644
+index 0000000..6526c0b
+--- /dev/null
++++ b/IAC/k8s/rounds/service.yaml
+@@ -0,0 +1,17 @@
++# The address the portal's nginx proxies /coding/ to:
++#   rounds.itc-training.svc.cluster.local:8000
++apiVersion: v1
++kind: Service
++metadata:
++  name: rounds
++  namespace: itc-training
++  labels:
++    app: rounds
++spec:
++  type: ClusterIP
++  selector:
++    app: rounds
++  ports:
++    - name: http
++      port: 8000
++      targetPort: 8000
+diff --git a/Jenkinsfile b/Jenkinsfile
+index db82b48..e0127e2 100644
+--- a/Jenkinsfile
++++ b/Jenkinsfile
+@@ -5,7 +5,8 @@
+ // rollout and post-deploy verification. It never touches K8s secrets or manifests.
+ //
+ // Prod topology: frontend → deployment/training-portal-staging (ns itc-training-staging);
+-//                backend  → deployment/exec-server (ns itc-training).
++//                backend  → deployment/exec-server (ns itc-training);
++//                rounds   → deployment/rounds (ns itc-training), served at /coding/.
+ pipeline {
+   agent any
+ 
+@@ -16,7 +17,7 @@ pipeline {
+   }
+ 
+   parameters {
+-    choice(name: 'TARGET', choices: ['auto', 'both', 'portal', 'exec-server'],
++    choice(name: 'TARGET', choices: ['auto', 'both', 'portal', 'exec-server', 'rounds'],
+            description: 'auto = deploy whatever changed since the last successful build')
+   }
+ 
+@@ -44,7 +45,11 @@ pipeline {
+                              (params.TARGET == 'auto' && (!base || anyChange(['backend/exec-server/'])))).toString()
+           env.DEPLOY_PORTAL = (params.TARGET in ['both', 'portal'] ||
+                                (params.TARGET == 'auto' && (!base || anyChange(frontendPaths)))).toString()
+-          echo "Deploy exec-server: ${env.DEPLOY_EXEC}, portal: ${env.DEPLOY_PORTAL}"
++          // Rounds lives in services/rounds/ and deploys only when it changes. 'both' keeps
++          // meaning portal + exec-server, so existing habits do not start deploying it.
++          env.DEPLOY_ROUNDS = (params.TARGET == 'rounds' ||
++                               (params.TARGET == 'auto' && (!base || anyChange(['services/rounds/'])))).toString()
++          echo "Deploy exec-server: ${env.DEPLOY_EXEC}, portal: ${env.DEPLOY_PORTAL}, rounds: ${env.DEPLOY_ROUNDS}"
+         }
+       }
+     }
+@@ -56,6 +61,13 @@ pipeline {
+       }
+     }
+ 
++    stage('Deploy rounds') {
++      when { environment name: 'DEPLOY_ROUNDS', value: 'true' }
++      steps {
++        sh 'scripts/deploy/deploy-rounds.sh'
++      }
++    }
++
+     stage('Deploy portal') {
+       when { environment name: 'DEPLOY_PORTAL', value: 'true' }
+       steps {
+@@ -64,7 +76,7 @@ pipeline {
+     }
+ 
+     stage('Verify') {
+-      when { expression { env.DEPLOY_EXEC == 'true' || env.DEPLOY_PORTAL == 'true' } }
++      when { expression { env.DEPLOY_EXEC == 'true' || env.DEPLOY_PORTAL == 'true' || env.DEPLOY_ROUNDS == 'true' } }
+       steps {
+         // Quick API checks; the full real-Chrome check is `npm run test:smoke` (needs Chrome on the agent).
+         sh '''
+diff --git a/scripts/deploy/deploy-rounds.sh b/scripts/deploy/deploy-rounds.sh
+new file mode 100755
+index 0000000..c17c9cd
+--- /dev/null
++++ b/scripts/deploy/deploy-rounds.sh
+@@ -0,0 +1,69 @@
++#!/usr/bin/env bash
++# Deploy Rounds (the Coding Clinic, services/rounds) to production.
++#
++# Same shape as deploy-exec-server.sh: builds from a clean `git archive` of HEAD on the
++# K8s server, checks the app imports and registers its routes, pushes a unique tag and
++# rolls the deployment to it. The rollout only completes once the new pod passes its
++# readiness check (/health/ready, which needs the database), and the deployment never
++# takes the old pod down first — so a bad build fails here and the old one keeps serving.
++#
++# Needs the one-time setup in services/rounds/deploy/portal/README.md (database,
++# rounds-secret, deployment + service). Without it this stops with a message, not a mess.
++#
++# Usage: scripts/deploy/deploy-rounds.sh
++#   env: SSH_KEY, SERVER (defaults: the same as deploy-exec-server.sh, read from it)
++set -euo pipefail
++
++eval "$(grep -E '^(SSH_KEY|SERVER)=' "$(dirname "$0")/deploy-exec-server.sh")"  # same key and host
++: "${SSH_KEY:?not set}" "${SERVER:?not set}"
++NS="itc-training"; DEPLOY="rounds"; CONTAINER="rounds"; SRC="services/rounds"
++URL="https://trainingportal.itcapp.ai"
++ssh_() { ssh -i "$SSH_KEY" -o LogLevel=ERROR -o StrictHostKeyChecking=accept-new "ec2-user@$SERVER" "$@"; }
++
++cd "$(git rev-parse --show-toplevel)"
++if [ -n "$(git status --porcelain -- "$SRC")" ]; then
++  echo "✗ Uncommitted changes in $SRC — commit first (deploys are built from git HEAD)." >&2; exit 1
++fi
++PREV=$(ssh_ "kubectl get deploy $DEPLOY -n $NS -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null" || true)
++if [ -z "$PREV" ]; then
++  echo "✗ deployment/$DEPLOY does not exist in $NS yet." >&2
++  echo "  Do the one-time setup first: $SRC/deploy/portal/README.md" >&2; exit 1
++fi
++TAG="rounds-$(git rev-parse --short HEAD)-$(date +%Y%m%d%H%M%S)"
++DIR="/opt/itc/build/rounds-src/$TAG"
++echo "→ Building rounds:$TAG on $SERVER (current: $PREV)"
++ssh_ "mkdir -p $DIR"
++git archive HEAD "$SRC" | ssh_ "tar -x -C $DIR"
++ssh_ "cd $DIR/$SRC && docker build -q -t localhost:5000/rounds:$TAG . >/dev/null"
++
++# Import check with no network and no real database: catches a broken build before it
++# goes anywhere near the cluster. Importing does not connect or migrate.
++ROUTES=$(ssh_ "docker run --rm --network none -e DATABASE_URL=sqlite:////tmp/check.db \
++  localhost:5000/rounds:$TAG python -W ignore -c 'import app.main as m; print(len(m.app.routes))'")
++[ "${ROUTES:-0}" -gt 35 ] || { echo "✗ App failed to import / register routes (got '$ROUTES')" >&2; exit 1; }
++echo "  app imports OK, $ROUTES routes"
++
++ssh_ "docker push -q localhost:5000/rounds:$TAG >/dev/null && \
++      kubectl set image deployment/$DEPLOY $CONTAINER=localhost:5000/rounds:$TAG -n $NS >/dev/null && \
++      kubectl rollout status deployment/$DEPLOY -n $NS --timeout=240s" || {
++  echo "✗ Rollout did not become ready — the previous pod is still serving." >&2
++  echo "  Look: ssh ... kubectl logs deploy/$DEPLOY -n $NS --tail=50" >&2
++  echo "  Undo: ssh ... kubectl set image deployment/$DEPLOY $CONTAINER=$PREV -n $NS" >&2
++  exit 1
++}
++
++# In-cluster check, so this works before the portal's nginx routes /coding/ at all.
++ssh_ "kubectl exec deploy/$DEPLOY -n $NS -- python -c \
++  \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=5)\"" \
++  || { echo "✗ /health/ready failing inside the pod after rollout" >&2; exit 1; }
++
++# Public check. Only meaningful once the nginx `location ^~ /coding/` block is deployed,
++# so a miss here is reported, not fatal — Rounds deliberately goes live before the button.
++CODE=$(curl -s -o /dev/null -w '%{http_code}' "$URL/coding/health" || true)
++if [ "$CODE" = "200" ]; then
++  echo "✓ Deployed rounds:$TAG (healthy in-cluster and at $URL/coding/)"
++else
++  echo "✓ Deployed rounds:$TAG (healthy in-cluster)"
++  echo "  note: $URL/coding/health → HTTP $CODE — expected until the nginx /coding/ route is deployed"
++fi
++echo "  Rollback: ssh ... kubectl set image deployment/$DEPLOY $CONTAINER=$PREV -n $NS"

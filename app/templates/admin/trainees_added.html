@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Trainees added{% endblock %}
+{% block body %}
+<div class="breadcrumb"><a href="/admin">Batches</a> › <a href="/admin/batch/{{ batch.slug }}">{{ batch.name }}</a> › Added</div>
+<h1>Trainees added</h1>
+
+{% if created %}
+  <div class="notice notice-warn">
+    <strong>Copy these passwords now — this is the only time they're shown.</strong>
+    They're stored hashed, so they can't be recovered afterwards, only reset.
+    Each person is asked to choose their own password at first sign-in.
+  </div>
+  <div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Temporary password</th></tr></thead>
+    <tbody>
+    {% for c in created %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td class="mono">{{ c.email }}</td>
+        <td class="mono"><strong>{{ c.password }}</strong></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+
+{% if enrolled %}
+  <p class="muted">Enrolled into this batch: {{ enrolled|length }}.</p>
+{% endif %}
+
+{% if skipped %}
+  <div class="card">
+    <strong style="font-size:14px">Skipped</strong>
+    <ul class="muted" style="font-size:13.5px">
+      {% for s in skipped %}<li>{{ s }}</li>{% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<a class="btn" href="/admin/batch/{{ batch.slug }}">Back to batch</a>
+{% endblock %}

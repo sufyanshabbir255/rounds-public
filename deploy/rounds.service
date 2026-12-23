@@ -1,0 +1,39 @@
+# /etc/systemd/system/rounds.service
+[Unit]
+Description=Rounds — training platform
+After=network-online.target docker.service
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=rounds
+Group=rounds
+WorkingDirectory=/opt/rounds/rounds
+EnvironmentFile=/opt/rounds/rounds/.env
+
+# ONE worker, deliberately. The submission rate limiter (12/min per trainee)
+# holds its counters in process memory, so a second worker would silently halve
+# the effective limit and let one runaway browser tab saturate the grader.
+# Moving it to the database is the prerequisite for scaling this number.
+ExecStart=/opt/rounds/rounds/.venv/bin/uvicorn app.main:app \
+          --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers \
+          --forwarded-allow-ips 127.0.0.1
+
+Restart=always
+RestartSec=3
+
+# The app writes exactly two places: the database directory and /tmp (where it
+# stages each submission before mounting it into a container).
+ReadWritePaths=/var/lib/rounds
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+# Note on the limits NOT set here: this service needs the Docker socket, which
+# is root-equivalent on the host. That is inherent — grading works by starting
+# containers. It is why nothing else should live on this box.
+
+[Install]
+WantedBy=multi-user.target

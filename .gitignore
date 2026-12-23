@@ -1,0 +1,13 @@
+.venv/
+data/
+.env
+__pycache__/
+*.py[cod]
+
+# Regenerated from the live app by design/snapshot.py — they churn on every UI
+# change and add nothing to history. Run the script when you need fresh ones.
+design/snapshots/
+
+# Seeded design canvas — 2.5MB of editor payload, rebuilt from design/canvas/*
+# by the seeding helper. The working artboards ARE tracked; this output is not.
+design/rounds-batch-dashboard.html

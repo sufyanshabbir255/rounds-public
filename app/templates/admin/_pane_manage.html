@@ -1,0 +1,91 @@
+{# Right pane: the forms. Out of the reading path entirely — you come here
+   deliberately, not by scrolling past the data. #}
+<div class="card-head" style="margin-bottom:12px">
+  <h3 style="font-size:17px;letter-spacing:-.015em">Manage batch</h3>
+  <a class="hint" href="?">Back to overview</a>
+</div>
+
+<div class="card">
+  <h3>Add trainees</h3>
+  <form method="post" action="/admin/batch/{{ batch.slug }}/trainees">
+    <label>One per line <span class="hint">— <code>Full Name, email@example.com</code></span></label>
+    <textarea name="names" rows="5" spellcheck="false"
+placeholder="Ali Khan, ali@example.com
+Sara Ahmed, sara@example.com"></textarea>
+    <p class="muted" style="font-size:12.5px;margin:9px 0 0">
+      Accounts are created with a temporary password shown once on the next screen.
+      Anyone who already has an account is enrolled rather than duplicated — so their
+      history follows them.
+    </p>
+    <div style="margin-top:13px"><button>Add to batch</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Training portal cohort</h3>
+  <p class="muted" style="font-size:13px;margin:-4px 0 12px">
+    Link this batch to a cohort in the training portal and anyone arriving from
+    there is enrolled automatically. Leave it empty for a batch that doesn't
+    come from the portal.
+  </p>
+  <form method="post" action="/admin/batch/{{ batch.slug }}/portal-link">
+    <label>Portal batch ID <span class="hint">— the UUID from the portal's Batches page</span></label>
+    <input type="text" name="portal_batch_id" class="mono" spellcheck="false"
+           placeholder="e.g. 3f2a1c48-9b77-4c2e-8d10-5a6b7c8d9e01"
+           value="{{ batch.portal_batch_id or '' }}">
+    <div class="row" style="margin-top:13px;gap:10px;align-items:center">
+      <button>{{ 'Update link' if batch.portal_batch_id else 'Link cohort' }}</button>
+      {% if batch.portal_batch_id %}
+        <span class="pill pill-pass">linked</span>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Assigned challenges</h3>
+  <p class="muted" style="font-size:13px;margin:-4px 0 12px">
+    Only assigned challenges are visible to this batch — that's what keeps the
+    no-forward-references rule true per batch.
+  </p>
+  {% for c in challenges %}
+    <div class="list-row" style="padding-left:0;padding-right:0">
+      <span class="idx">{{ "%02d"|format(c.topic.number) }}</span>
+      <span class="grow"><a href="/challenge/{{ c.slug }}">{{ c.title }}</a></span>
+      <form method="post" action="/admin/batch/{{ batch.slug }}/unassign">
+        <input type="hidden" name="challenge_id" value="{{ c.id }}">
+        <button class="linkish nowrap" style="font-size:12.5px">Remove</button>
+      </form>
+    </div>
+  {% endfor %}
+
+  {% if unassigned %}
+    <form method="post" action="/admin/batch/{{ batch.slug }}/assign" style="margin-top:16px">
+      <label>Assign a challenge</label>
+      <select name="challenge_id">
+        {% for c in unassigned %}
+          <option value="{{ c.id }}">{{ "%02d"|format(c.topic.number) }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+      <div style="margin-top:12px"><button class="btn-sm">Assign</button></div>
+    </form>
+  {% else %}
+    <p class="muted" style="font-size:13px;margin-top:14px">Every challenge is already assigned.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>{{ 'Unarchive' if batch.is_archived else 'Archive' }} this batch</h3>
+  <p class="muted" style="font-size:13px;margin:-4px 0 12px">
+    {% if batch.is_archived %}
+      Reopens the batch for submissions.
+    {% else %}
+      Stops new submissions. Nothing is deleted — every result stays readable.
+    {% endif %}
+  </p>
+  <form method="post" action="/admin/batch/{{ batch.slug }}/archive">
+    <button class="btn-ghost" style="color:var(--fail)">
+      {{ 'Unarchive' if batch.is_archived else 'Archive' }}
+    </button>
+  </form>
+</div>

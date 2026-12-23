@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block body %}
+<div class="empty" style="margin-top:8vh">
+  <div style="font-size:40px;font-weight:650;letter-spacing:-.02em">{{ code }}</div>
+  <p>{{ message }}</p>
+  <a class="btn btn-ghost" href="/dashboard">Back to dashboard</a>
+</div>
+{% endblock %}

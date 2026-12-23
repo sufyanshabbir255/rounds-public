@@ -1,0 +1,90 @@
+diff --git a/frontend/src/components/layout/Sidebar.jsx b/frontend/src/components/layout/Sidebar.jsx
+index 10442ef..a9f1a79 100644
+--- a/frontend/src/components/layout/Sidebar.jsx
++++ b/frontend/src/components/layout/Sidebar.jsx
+@@ -6,7 +6,7 @@ import { getCurriculum } from "../../data/curriculum";
+ import {
+   LayoutDashboard, Users, Settings, ChevronDown,
+   ChevronRight, BarChart2, ClipboardList, LogOut, Terminal, Code2, Database,
+-  UserPlus, Home, CalendarDays, Video, User, Target, Award, Cloud,
++  UserPlus, Home, CalendarDays, Video, User, Target, Award, Cloud, Trophy,
+ } from "lucide-react";
+ 
+ // Extract "Day N" number from topic titles like "Day 3 — HDFS CLI"
+@@ -33,6 +33,29 @@ function accent(modId) {
+   return MODULE_ACCENT[modId] ?? { bg: "bg-indigo-600", light: "bg-indigo-50 text-indigo-700", ring: "ring-indigo-200" };
+ }
+ 
++// Hand the portal's token to the Coding Clinic (Rounds, served at /coding/).
++//
++// It has to be POSTed rather than linked: the token lives in sessionStorage, not in a
++// cookie, so a plain navigation would arrive anonymous. A query string would put a
++// valid token in the nginx access log, the Referer header and browser history.
++function openCodingClinic() {
++  const token = sessionStorage.getItem("itc_portal_jwt");
++  if (!token) {
++    window.location.href = "/coding/";   // not signed in — let Rounds ask
++    return;
++  }
++  const form = document.createElement("form");
++  form.method = "POST";
++  form.action = "/coding/sso";
++  const field = document.createElement("input");
++  field.type = "hidden";
++  field.name = "token";
++  field.value = token;
++  form.appendChild(field);
++  document.body.appendChild(form);
++  form.submit();
++}
++
+ export default function Sidebar() {
+   const { user, currentProgram, setCurrentProgram, switchRole, signOut, isMsalActive, batchInfo, effectiveRole, setViewAs, effectiveProgramId, setAdminSelectedProgramId } = useAuth();
+   const navigate   = useNavigate();
+@@ -197,6 +220,15 @@ export default function Sidebar() {
+               <Home size={15} /> Home
+             </NavLink>
+ 
++            {/* ── Coding Clinic ─────────────────────────────────── */}
++            <button
++              type="button"
++              onClick={openCodingClinic}
++              className={`${navClass({ isActive: false })} w-full text-left`}
++            >
++              <Trophy size={15} /> Coding Clinic
++            </button>
++
+             {/* ── Recordings ────────────────────────────────────── */}
+             <NavLink to="/recordings" className={navClass}>
+               <Video size={15} /> Recordings
+diff --git a/nginx.conf b/nginx.conf
+index 6282789..f4753d2 100644
+--- a/nginx.conf
++++ b/nginx.conf
+@@ -25,6 +25,26 @@ server {
+         proxy_read_timeout 300;
+     }
+ 
++    # ── Coding Clinic (Rounds) ────────────────────────────────────
++    # The trailing slash on proxy_pass strips /coding, so Rounds sees /dashboard.
++    # Rounds writes /coding/... into every link itself (BASE_PATH=/coding).
++    location ^~ /coding/ {
++        proxy_pass         http://rounds.itc-training.svc.cluster.local:8000/;
++        proxy_http_version 1.1;
++        proxy_set_header   Host              $host;
++        proxy_set_header   X-Real-IP         $remote_addr;
++        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
++        proxy_set_header   X-Forwarded-Proto $scheme;
++        proxy_buffering    off;
++        proxy_cache        off;
++        proxy_read_timeout 300;
++    }
++
++    # Without this, /coding (no slash) falls through to the SPA.
++    location = /coding {
++        return 301 /coding/;
++    }
++
+     # ── Auth API (login, signup) ──────────────────────────────────
+     location ^~ /api/auth/ {
+         proxy_pass         http://exec-server.itc-training.svc.cluster.local:8891/auth/;

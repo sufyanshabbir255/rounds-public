@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Batches{% endblock %}
+{% block body %}
+
+<div class="page-head">
+  <div>
+    <h1>Batches</h1>
+    <p class="sub" style="margin:0">Every batch you've taught. Archived ones stay fully readable.</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="l">Trainees</div><div class="n">{{ stats.trainees }}</div></div>
+  <div class="stat"><div class="l">Topics</div><div class="n">{{ stats.topics }}</div></div>
+  <div class="stat"><div class="l">Challenges</div><div class="n">{{ stats.challenges }}</div></div>
+  <div class="stat"><div class="l">Submissions</div><div class="n">{{ stats.submissions }}</div></div>
+</div>
+
+<div class="split-wide split-wide-lead">
+  <div>
+    <h2 style="margin-top:6px">All batches</h2>
+    {% if batches %}
+      {% for b in batches %}
+        {% set s = summary[b.id] %}
+        <div class="card batch-card">
+          <div class="card-head" style="margin-bottom:10px">
+            <div>
+              <h3 style="margin:0">
+                <a href="/admin/batch/{{ b.slug }}">{{ b.name }}</a>
+                {% if b.is_archived %}<span class="pill pill-muted">archived</span>{% endif %}
+              </h3>
+              <p class="muted" style="margin:4px 0 0;font-size:13px">
+                {{ counts.get(b.id, 0) }} trainee{{ '' if counts.get(b.id, 0) == 1 else 's' }}
+                · {{ s.assigned }} challenge{{ '' if s.assigned == 1 else 's' }}
+                {% if b.starts_on %}· started {{ b.starts_on|date }}{% endif %}
+              </p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="/admin/batch/{{ b.slug }}">Open</a>
+          </div>
+
+          {% if s.possible %}
+            <div class="row" style="gap:12px;flex-wrap:nowrap;align-items:center">
+              <div class="bar {{ 'crit' if s.percent < 40 else 'warn' if s.percent < 80 else '' }}"
+                   style="flex:1 1 auto">
+                <span style="width:{{ s.percent }}%"></span>
+              </div>
+              <span class="num-tab" style="font-size:13px;font-weight:620">{{ s.percent }}%</span>
+              <span class="muted" style="font-size:12.5px;white-space:nowrap">
+                {{ s.solved }}/{{ s.possible }} solved
+              </span>
+            </div>
+            {% if s.mix.total %}
+              <div style="margin-top:12px">
+                {{ charts.status_bar(s.mix.accepted, s.mix.partial, s.mix.failed) }}
+                <p class="muted" style="font-size:12px;margin:7px 0 0">
+                  {{ s.mix.total }} attempt{{ '' if s.mix.total == 1 else 's' }} —
+                  {{ s.mix.accepted }} accepted, {{ s.mix.partial }} partial, {{ s.mix.failed }} failed
+                </p>
+              </div>
+            {% endif %}
+          {% else %}
+            <p class="muted" style="font-size:13px;margin:0">
+              No trainees or challenges yet — open it to set up.
+            </p>
+          {% endif %}
+
+          {% if b.description %}
+            <p class="muted" style="font-size:13.5px;margin:12px 0 0">{{ b.description }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {# A legend is required whenever two or more categories are encoded, not
+         just when there are several charts — colour is never an accessible
+         channel on its own. #}
+      {{ charts.legend([("pass", "Accepted"), ("partial", "Partial"), ("fail", "Failed")]) }}
+    {% else %}
+      <div class="empty">
+        <p><strong>No batches yet.</strong></p>
+        <p>Create your first batch on the right.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <h2 style="margin-top:6px">New batch</h2>
+    <div class="card">
+      <form method="post" action="/admin/batches">
+        <label>Name</label>
+        <input type="text" name="name" required placeholder="Batch 2 — Autumn 2026">
+        <label>Starts on <span class="hint">— optional</span></label>
+        <input type="date" name="starts_on">
+        <label>Notes <span class="hint">— optional</span></label>
+        <textarea name="description" rows="3"
+                  placeholder="Tuesday evenings, 8 trainees from the ops team."></textarea>
+        <div style="margin-top:15px"><button>Create batch</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.title }}{% endblock %}
+
+{# A workbench, not a document: full viewport height, two panes that scroll
+   independently, and an editor that fills the space it is given. The previous
+   version put the editor in normal page flow at a fixed 340px, so it scrolled
+   off the screen while you were working in it. #}
+{% block main_class %}workbench{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+
+{# Collapse / maximize, one pair per pane. Collapsing folds a pane away and
+   leaves only its divider, which becomes the button that brings it back —
+   see initSplitters() in editor.js. `fold` is the direction the pane travels
+   when it closes, so the chevron points the way the layout will move. #}
+{% macro pane_controls(pane, label, fold) %}
+<span class="wb-ctl">
+  <button type="button" class="wb-ctl-btn" data-collapse="{{ pane }}"
+          title="Collapse {{ label }}" aria-label="Collapse {{ label }}">
+    <svg class="wb-chev wb-chev-{{ fold }}" width="14" height="14" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2.2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m9 5 7 7-7 7"/>
+    </svg>
+  </button>
+  <button type="button" class="wb-ctl-btn" data-maximize="{{ pane }}"
+          title="Maximize {{ label }}" aria-label="Maximize {{ label }}">
+    <svg class="wb-ico wb-ico-out" width="14" height="14" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+    </svg>
+    <svg class="wb-ico wb-ico-in" width="14" height="14" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>
+    </svg>
+  </button>
+</span>
+{% endmacro %}
+
+{# ====================== ACTION BAR ======================
+   Run and Submit live here rather than under the editor, so they stay put
+   however far the statement or the code scrolls. #}
+<div class="wb-bar">
+  <div class="wb-title">
+    <a href="/dashboard">Challenges</a>
+    <span class="wb-sep">›</span>
+    <span class="muted mono">{{ "%02d"|format(challenge.topic.number) }}</span>
+    <strong>{{ challenge.title }}</strong>
+    <span class="pill pill-{{ challenge.difficulty.value }}">{{ challenge.difficulty.value }}</span>
+  </div>
+  <div class="wb-actions">
+    {% if user.is_admin %}
+      <a class="btn btn-ghost btn-sm" href="/admin/challenge/{{ challenge.id }}/edit">Edit</a>
+    {% endif %}
+    {% if samples %}
+      <button type="button" id="run-samples" class="btn-ghost btn-sm">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4.5 3.2v9.6l8-4.8z" stroke="currentColor" stroke-width="1.6"
+                stroke-linejoin="round"/>
+        </svg>
+        Run
+      </button>
+    {% endif %}
+    <button type="submit" form="solution-form" class="btn-sm">Submit</button>
+  </div>
+</div>
+
+<div class="wb-panes">
+
+  {# ====================== LEFT: the problem ====================== #}
+  <section class="wb-left" id="pane-left">
+    <div class="wb-tabs">
+      <button type="button" class="wb-tab on" data-panel="description">Description</button>
+      <button type="button" class="wb-tab" data-panel="submissions">
+        Submissions{% if history %} <span class="wb-count">{{ history|length }}</span>{% endif %}
+      </button>
+      <span class="wb-head-spacer"></span>
+      {{ pane_controls("left", "the problem", "l") }}
+    </div>
+
+    <div class="wb-scroll" data-panel="description">
+      <div class="statement">{{ challenge.statement_md|markdown }}</div>
+
+      {% if samples %}
+        <h2>Sample tests</h2>
+        {% for t in samples %}
+          <div class="card card-tight">
+            <div class="row" style="justify-content:space-between">
+              <strong style="font-size:13.5px">{{ t.name }}</strong>
+              <span class="muted" style="font-size:12px">{{ t.points }} pt{{ '' if t.points == 1 else 's' }}</span>
+            </div>
+            {# Same reason as the submission page: most challenges read nothing
+               from standard input, and an empty Input panel beside the
+               expected output reads as a failure to load. #}
+            <div class="{{ 'grid-2' if t.stdin else '' }}" style="margin-top:10px">
+              {% if t.stdin %}
+                <div>
+                  <div class="io-label">Input</div>
+                  <pre class="io-block">{{ t.stdin }}</pre>
+                </div>
+              {% endif %}
+              <div>
+                <div class="io-label">Expected output</div>
+                <pre class="io-block">{{ t.expected_stdout }}</pre>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if hidden_count %}
+        <p class="muted" style="font-size:13px">
+          Plus {{ hidden_count }} hidden test{{ '' if hidden_count == 1 else 's' }} you can't see —
+          so your solution has to actually work, not just match the sample.
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="wb-scroll" data-panel="submissions" hidden>
+      {% if history %}
+        <table>
+          <thead>
+            <tr><th>When</th><th>Result</th><th class="num">Tests</th><th class="num">Score</th></tr>
+          </thead>
+          <tbody>
+          {% for s in history %}
+            <tr>
+              <td class="nowrap"><a href="/submission/{{ s.id }}">{{ s.created_at|dt }}</a></td>
+              <td><span class="pill pill-{{ s.status|status_class }}">{{ s.status|status_label }}</span></td>
+              <td class="num">{{ s.tests_passed }}/{{ s.tests_total }}</td>
+              <td class="num">{{ s.score_percent }}%</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty" style="padding:32px 20px">
+          <p>Nothing submitted yet.</p>
+          <p class="muted" style="font-size:13px">
+            Every attempt is kept, including the ones that don't work.
+          </p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {# A real control, not a decoration: focusable, arrow-key resizable, and it
+     reports itself as a separator so a screen reader announces what it does. #}
+  <div class="wb-divider wb-divider-v" role="separator" aria-orientation="vertical"
+       aria-label="Resize the problem and editor panes" tabindex="0"
+       data-axis="x" data-var="--wb-split" data-store="rounds.split.x">
+    <svg class="wb-divider-chev" width="12" height="12" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+         stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </div>
+
+  {# ====================== RIGHT: the editor ====================== #}
+  <section class="wb-right">
+    <form id="solution-form" method="post" action="/challenge/{{ challenge.slug }}/submit"
+          class="wb-editor">
+      <input type="hidden" name="telemetry" value="">
+
+      <div class="wb-head">
+        <span class="wb-head-title">Code</span>
+        <span class="wb-lang">Python 3</span>
+        <span class="wb-head-spacer"></span>
+        <span class="muted wb-head-note" style="font-size:12px">
+          {{ challenge.time_limit_sec }}s / {{ challenge.memory_limit_mb }} MB per test
+        </span>
+        {{ pane_controls("editor", "the editor", "u") }}
+      </div>
+
+      {% if challenge.assessment_mode %}
+        <div class="wb-strip notice-info">
+          <strong>Assessment.</strong> Work in this window without leaving it —
+          switching tabs is counted and shown to your instructor. More than
+          {{ focus_limit }} is marked for review; you won't be cut off.
+        </div>
+      {% endif %}
+      {% if not grading_enabled() %}
+        <div class="wb-strip notice-warn">
+          <strong>Grading isn't switched on yet.</strong> You can write and submit
+          your code — it's saved — but it won't be run or scored until it is.
+        </div>
+      {% endif %}
+      <div id="focus-warning" class="wb-strip" hidden></div>
+      <div id="paste-blocked" class="wb-strip notice-warn" hidden></div>
+
+      <div class="editor-shell" data-run-url="/challenge/{{ challenge.slug }}/run"
+           data-assessment="{{ '1' if challenge.assessment_mode else '0' }}"
+           data-allow-paste="{{ '1' if challenge.allow_paste else '0' }}"
+           data-focus-limit="{{ focus_limit }}">
+        <div class="ed-gutter" aria-hidden="true"></div>
+        <div class="ed-body">
+          <pre class="ed-highlight" aria-hidden="true"></pre>
+          <textarea id="code" name="code" class="ed-input" spellcheck="false"
+                    autocapitalize="off" autocorrect="off"
+                    aria-label="Your solution">{{ prefill }}</textarea>
+        </div>
+      </div>
+
+      {# The recording disclosure stays visible — it is the honest half of
+         measuring how people work — but it does not need a paragraph. #}
+      <div class="wb-foot">
+        Reads standard input, prints standard output.
+        {% if not challenge.allow_paste %}Pasting is off — type your solution.{% endif %}
+        How you write it (typing, time spent) is recorded for your instructor.
+      </div>
+    </form>
+
+    <div class="wb-divider wb-divider-h" role="separator" aria-orientation="horizontal"
+         aria-label="Resize the editor and results panes" tabindex="0"
+         data-axis="y" data-var="--wb-results" data-store="rounds.split.y">
+      <svg class="wb-divider-chev" width="12" height="12" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+         stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </div>
+
+    <div class="wb-results">
+      <div class="wb-head">
+        <span class="wb-head-title">Test result</span>
+        <span class="wb-head-spacer"></span>
+        <span class="muted wb-head-note" style="font-size:12px">Visible samples only</span>
+        {{ pane_controls("results", "the results", "d") }}
+      </div>
+      <div id="run-output" class="wb-output">
+        <div class="wb-output-empty">
+          <p><strong>Run</strong> checks the visible tests and records nothing.</p>
+          <p><strong>Submit</strong> runs the hidden tests too and saves the attempt.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="{{ static_url('static/editor.js') }}"></script>
+{% endblock %}
